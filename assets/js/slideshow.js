@@ -92,7 +92,7 @@
   function layout() {
     var full = box.clientWidth, n = items.length;
     if (!full || !n) return;
-    var w = Math.max(150, Math.min(215, full * 0.19)), k = w / BASE, tallest = 0;
+    var w = Math.max(150, Math.min(215, full * 0.52)), k = w / BASE, tallest = 0;
     size.w = w; size.step = w * 0.98; size.rise = w * 0.55;
     items.forEach(function (it) {
       it.canvas.style.width = it.w * k + 'px'; it.canvas.style.height = it.h * k + 'px';
