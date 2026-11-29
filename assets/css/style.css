@@ -122,11 +122,16 @@ html.splash-on .splash.sealed { cursor: default; animation: envelope-give-up .4s
 .names .name { font-size: clamp(64px, 9vw, 112px); }
 .names .amp { font-size: clamp(64px, 9vw, 112px); margin-left: .06em; font-weight: 700; -webkit-text-stroke: .6px var(--burgundy); }
 .names .name-2 { display: block; margin-top: -.08em; padding-left: .25em; }
+.invite-line {
+  margin: 22px auto 0; max-width: 21em; color: #d43864; text-transform: uppercase; text-wrap: balance;
+  font-family: 'EB Garamond', var(--serif); font-weight: 400; font-size: clamp(17px, 1.7vw, 20px); letter-spacing: .1em; line-height: 1.35;
+}
+.join-line { margin: 14px 0 0; color: var(--coral); font-family: 'Instrument Serif', var(--serif); font-weight: 400; font-size: clamp(24px, 2.6vw, 30px); line-height: 1.2; }
 .date {
-  margin: 18px 0 0; color: var(--coral); text-transform: uppercase;
+  margin: 6px 0 0; color: var(--burgundy); text-transform: uppercase;
   font-family: var(--serif); font-weight: 500; font-size: clamp(26px, 3.4vw, 38px); letter-spacing: .01em; line-height: 1.1;
 }
-.city { margin: 4px 0 0; font-family: var(--script); color: var(--coral); font-size: clamp(26px, 3.2vw, 34px); line-height: 1.2; }
+.city { margin: 4px 0 0; font-family: var(--script); color: var(--burgundy); font-size: clamp(26px, 3.2vw, 34px); line-height: 1.2; }
 .deadline {
   position: relative; text-align: center; margin: 28px 0 0;
   font-size: 15px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted);
