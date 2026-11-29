@@ -330,6 +330,17 @@ textarea { resize: vertical; min-height: 88px; }
 }
 .venue-map:hover { background: var(--burgundy-deep); }
 
+.venue-caption { margin: 12px 0 0; color: var(--burgundy); text-transform: uppercase; font-family: 'Copse', var(--serif); font-size: 18px; letter-spacing: .08em; line-height: 1.25; }
+.photo.is-missing + .venue-caption { display: none; }
+.venue-caption + .venue-map { margin-top: 12px; }
+/* two pictures: the small one under the address, lined up with the big one */
+.venue-two { grid-template: 'info place' 1fr 'small place' auto 'notes notes' auto / minmax(0, 37fr) minmax(0, 63fr); column-gap: 44px; }
+.venue-two .venue-info { align-self: start; }
+.venue-two .venue-place { align-self: end; }
+.venue-small { grid-area: small; text-align: center; margin-top: 26px; padding-bottom: 61px; }   /* 61px: the map button's height under the big picture */
+.venue-small .photo-venue { border-radius: 24px; }
+.venue-small .photo-venue::after { inset: 11px; border-radius: 17px; }
+
 /* ---------- photos ---------- */
 .photo { position: relative; margin: 0; background: linear-gradient(110deg, #EFE7E6 30%, #F8F2F1 50%, #EFE7E6 70%) 0 0 / 300% 100%; overflow: hidden; }
 .photo.is-loading { animation: shimmer 1.6s linear infinite; }
@@ -361,6 +372,8 @@ textarea { resize: vertical; min-height: 88px; }
 /* ---------- phones ---------- */
 @media (max-width: 860px) {
   .venue { grid-template: 'info' auto 'place' auto 'notes' auto / minmax(0, 1fr); margin-left: 0; margin-right: 0; }
+  .venue-two { grid-template: 'info' auto 'small' auto 'place' auto 'notes' auto / minmax(0, 1fr); }
+  .venue-small { margin-top: 24px; padding-bottom: 0; }
   .venue-place { margin-top: 24px; }
   .photo-venue { border-radius: 24px; } .photo-venue::after { inset: 11px; border-width: 2px; border-radius: 17px; }
   .venue-map { margin-top: 20px; font-size: 22px; }
