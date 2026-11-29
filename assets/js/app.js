@@ -343,6 +343,7 @@
         if (res.error === 'not_found') {
           forget();
           hideCouple();
+          slideshow(null);
           renderDetails(null);
           return renderCodeEntry('', state.code, typed);   // focus the box only if they typed it; on a phone that opens the keyboard
         }
@@ -356,13 +357,14 @@
       if (!/[?&]preview=1/.test(location.search) && API.visit) API.visit(state.code);   // background; previews from the dashboard aren't counted
       setDeadline(res.deadlineText || '');
       renderSummaryOrClosed();
+      slideshow(res.slideshow || []);
       renderDetails(res.details || null);
     }).catch(function () { splashReady(false); renderError(); });
   }
 
   function switchCode(e) {
     if (e) e.preventDefault();
-    forget(); state.data = null; hideCouple(); renderDetails(null); renderCodeEntry(); updateFloat();
+    forget(); state.data = null; hideCouple(); slideshow(null); renderDetails(null); renderCodeEntry(); updateFloat();
     var input = document.getElementById('code'); if (input) input.focus();
   }
   function remember(code) {
@@ -405,6 +407,11 @@
     setText('footer-text', [full, c.dateText].filter(Boolean).join(' · '));
     document.title = [full, c.dateText].filter(Boolean).join(' · ');
     document.getElementById('hero').classList.remove('locked');
+  }
+  function slideshow(ids) {   // photo ids from Settings, or null to take it away
+    var s = window.WeddingSlideshow;
+    if (!s) return;
+    if (ids) s.show(ids, queuePhoto); else s.hide();
   }
   function coupleNames() {
     var c = state.data && state.data.couple;

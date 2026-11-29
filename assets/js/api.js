@@ -55,7 +55,8 @@
         couple: s.couple || window.WEDDING_DEMO_DATA.couple,
         seatNote: s.seatNote || '',
         response: resp, deadline: s.deadline, deadlineText: s.deadlineText, closed: false,
-        details: s.details
+        details: s.details,
+        slideshow: s.slideshow || []
       };
       return later(out);
     },
