@@ -351,7 +351,7 @@
       state.data = res;
       state.code = res.invite.code;
       showCouple(res.couple);
-      splashReady(!!(res.couple && res.couple.names && res.couple.names.length));
+      splashReady(true);
       remember(state.code);
       if (!/[?&]preview=1/.test(location.search) && API.visit) API.visit(state.code);   // background; previews from the dashboard aren't counted
       setDeadline(res.deadlineText || '');
@@ -399,10 +399,9 @@
     if (!names.length) { hideCouple(); return; }   // nothing set in the Sheet yet
     var full = c.full || names.join(' & '), two = names.length > 1;
     setText('name-1', names[0]); setText('name-2', two ? names[1] : '');
-    setText('splash-name-1', names[0]); setText('splash-name-2', two ? names[1] : '');
-    ['amp', 'splash-amp'].forEach(function (id) { var n = document.getElementById(id); if (n) n.hidden = !two; });
-    setText('date-text', c.dateText); setText('splash-date', c.dateText);
-    setText('city-text', c.place); setText('splash-place', c.place);
+    var amp = document.getElementById('amp'); if (amp) amp.hidden = !two;
+    setText('date-text', c.dateText);
+    setText('city-text', c.place);
     setText('footer-text', [full, c.dateText].filter(Boolean).join(' · '));
     document.title = [full, c.dateText].filter(Boolean).join(' · ');
     document.getElementById('hero').classList.remove('locked');
@@ -412,7 +411,7 @@
     return c ? (c.full || (c.names || []).join(' & ')) : '';
   }
   function hideCouple() {
-    ['name-1', 'name-2', 'date-text', 'city-text', 'footer-text', 'splash-name-1', 'splash-name-2', 'splash-date', 'splash-place']
+    ['name-1', 'name-2', 'date-text', 'city-text', 'footer-text']
       .forEach(function (id) { setText(id, ''); });
     document.getElementById('hero').classList.add('locked');
     setDeadline('');
@@ -425,11 +424,10 @@
      waiting a while) opens it onto the website. Without one, the screen fades and the monogram
      glides into its place at the top, still writing. Once per visit; tap or a key skips ahead. */
   var SPLASH_KEY = 'wedding-splash-seen';
-  var SPLASH_MIN = 1500, CAPTION_AT = 900, CAPTION_HOLD = 1800, SLOW_AT = 4000, GIVE_UP = 11000;
+  var SPLASH_MIN = 1500, SPLASH_MIN_VERIFIED = 2700, SLOW_AT = 4000, GIVE_UP = 11000;
   var ENVELOPE_LOAD = 2000;   // longest extra wait for the envelope pictures; after that, skip the envelope
   var ENVELOPE_WAIT = 5000;  // opens by itself after this long
   var ENVELOPE_GUARD = 700;   // ignore taps while it's still appearing (e.g. a double tap on the monogram)
-  var SEAL_FADE = 450;
   var splash = null;
   function now() { return window.performance && performance.now ? performance.now() : Date.now(); }
   function startSplash() {
@@ -437,7 +435,7 @@
     if (!node) return;
     if (!document.documentElement.classList.contains('splash-on')) { node.parentNode.removeChild(node); return; }
     try { sessionStorage.setItem(SPLASH_KEY, '1'); } catch (e) {}
-    splash = { node: node, t0: now(), timers: [], settled: false, done: false, verified: false, sealedAt: 0, sealing: false, opening: false };
+    splash = { node: node, t0: now(), timers: [], settled: false, done: false, verified: false, sealedAt: 0, sealing: false };
     splash.pictures = loadEnvelope(node);
     document.body.classList.add('no-scroll');
     node.addEventListener('click', splashTap);
@@ -490,12 +488,10 @@
   }
   function openEnvelope() {
     var sp = splash;
-    if (!sp || sp.done || sp.opening || now() - sp.sealedAt < ENVELOPE_GUARD) return;
-    sp.opening = true;
-    sp.timers.forEach(clearTimeout);
+    if (!sp || sp.done || now() - sp.sealedAt < ENVELOPE_GUARD) return;
     placeMonogram();
-    sp.node.classList.add('opening');         // the seal goes first, then the envelope
-    sp.timers = [setTimeout(function () { endSplash(false); }, SEAL_FADE)];
+    if (redrawMonogram) redrawMonogram();   // it was covered partway, so it writes itself again on the page
+    endSplash(false);   // the seal and the envelope fade together
   }
   function placeMonogram() {
     var canvas = document.getElementById('monogram'), fallback = document.getElementById('monogram-fallback'), spot = fallback.parentNode;
@@ -509,17 +505,10 @@
   // called once we know whether the code checked out (or that there's no code)
   function splashReady(verified) {
     if (!splash || splash.done || splash.settled) return;
-    var sp = splash, t = now() - sp.t0, wait;
+    var sp = splash, wait = Math.max(0, (verified ? SPLASH_MIN_VERIFIED : SPLASH_MIN) - (now() - sp.t0));
     sp.settled = true;
     sp.verified = verified;
     sp.node.classList.remove('slow');
-    if (verified) {
-      var showAt = Math.max(t, CAPTION_AT);
-      sp.timers.push(setTimeout(function () { sp.node.classList.add('verified'); }, showAt - t));
-      wait = showAt + (t > 3000 ? CAPTION_HOLD * 0.65 : CAPTION_HOLD) - t;   // shorter if they've already waited
-    } else {
-      wait = Math.max(0, SPLASH_MIN - t);
-    }
     sp.timers.push(setTimeout(function () { leaveMonogram(false); }, wait));
   }
   function whenFontsReady(fn) {
@@ -559,6 +548,7 @@
   }
 
   /* ---------- monogram ---------- */
+  var redrawMonogram = null;   // set once the drawing is ready (and motion is welcome)
   function startMonogram() {
     var canvas = document.getElementById('monogram');
     var fallback = document.getElementById('monogram-fallback');
@@ -570,7 +560,11 @@
       canvas.hidden = false;
       if (canvas.parentNode === spot) fallback.hidden = true; else canvas.parentNode.classList.add('drawing');
       var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (reduce) player.showFinal(); else player.play();
+      if (reduce) player.showFinal();
+      else {
+        player.play();
+        redrawMonogram = function () { player.play(-0.5); };   // blank for half a second while the envelope fades
+      }
       canvas.addEventListener('click', function () { if (!splash) player.play(); });
     }).catch(function () {   // keep the static image
       if (canvas.parentNode !== spot) { canvas.parentNode.classList.add('failed'); spot.insertBefore(canvas, fallback); }
