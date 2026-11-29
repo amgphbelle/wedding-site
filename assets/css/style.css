@@ -341,6 +341,27 @@ textarea { resize: vertical; min-height: 88px; }
 .venue-small .photo-venue { border-radius: 24px; }
 .venue-small .photo-venue::after { inset: 11px; border-radius: 17px; }
 
+/* ---------- timeline ---------- */
+.timeline-section { margin: 56px calc((100% - min(1120px, 100vw - 56px)) / 2) 0; }
+.timeline-section .venue-title { padding-left: 60px; }
+.tl {   /* events above and below a line; the line is exactly halfway down */
+  position: relative; display: grid; grid-template-columns: repeat(var(--first), minmax(0, 1fr)) 84px repeat(var(--second), minmax(0, 1fr));
+  margin: 10px 0 0; padding: 0; list-style: none;
+}
+.tl::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 4px; margin-top: -2px; background: linear-gradient(90deg, rgba(126,16,32,0), var(--coral) 5%, var(--burgundy) 22%, var(--burgundy) 80%, var(--coral) 95%, rgba(126,16,32,0)); }
+.tl-event { position: relative; display: grid; grid-template: minmax(0, 1fr) minmax(0, 1fr) / minmax(0, 1fr); text-align: center; min-height: 300px; }
+.tl-event::before { content: ''; position: absolute; left: 50%; top: 50%; width: 4px; height: 46px; margin: -23px 0 0 -2px; border-radius: 2px; background: #F6BFD0; }
+.tl-text { grid-row: 2; padding: 36px 2px 0; align-self: start; }
+.tl-icon { grid-row: 1; align-self: end; justify-self: center; margin-bottom: 36px; height: clamp(82px, 7.6vw, 96px); max-width: 108px; object-fit: contain; }
+.tl-event.flip .tl-text { grid-row: 1; align-self: end; padding: 0 2px 36px; }
+.tl-event.flip .tl-icon { grid-row: 2; align-self: start; margin: 36px 0 0; }
+.tl p { margin: 0; }
+.tl-time { font-family: 'Copse', var(--serif); color: var(--burgundy); font-size: clamp(18px, 1.6vw, 20px); letter-spacing: .08em; line-height: 1.3; }
+.tl-label { font-family: 'Copse', var(--serif); color: var(--coral); font-size: clamp(14px, 1.35vw, 16px); letter-spacing: .07em; line-height: 1.2; text-transform: uppercase; text-wrap: balance; }
+.tl-more { color: var(--burgundy); font-family: 'Instrument Serif', var(--serif); font-style: italic; font-weight: 400; font-size: 18px; line-height: 1.25; }
+.tl-ribbon { position: relative; }
+.tl-ribbon img { position: absolute; left: 50%; top: 50%; width: 112px; max-width: none; transform: translate(-43.5%, -49.7%); }   /* the knot sits on the line */
+
 /* ---------- photos ---------- */
 .photo { position: relative; margin: 0; background: linear-gradient(110deg, #EFE7E6 30%, #F8F2F1 50%, #EFE7E6 70%) 0 0 / 300% 100%; overflow: hidden; }
 .photo.is-loading { animation: shimmer 1.6s linear infinite; }
@@ -377,6 +398,19 @@ textarea { resize: vertical; min-height: 88px; }
   .venue-place { margin-top: 24px; }
   .photo-venue { border-radius: 24px; } .photo-venue::after { inset: 11px; border-width: 2px; border-radius: 17px; }
   .venue-map { margin-top: 20px; font-size: 22px; }
+}
+@media (max-width: 980px) {
+  .timeline-section { margin-left: 0; margin-right: 0; }
+  .timeline-section .venue-title { padding-left: 0; text-align: center; }
+  .tl { display: block; max-width: 420px; margin: 14px auto 0; }   /* the line runs down: icons left, times right */
+  .tl::before { left: 122px; right: auto; top: 0; bottom: 0; width: 4px; height: auto; margin: 0 0 0 -2px; background: linear-gradient(180deg, rgba(126,16,32,0), var(--coral) 4%, var(--burgundy) 18%, var(--burgundy) 82%, var(--coral) 96%, rgba(126,16,32,0)); }
+  .tl-event { grid-template: auto / 104px 36px minmax(0, 1fr); align-items: center; min-height: 112px; text-align: left; }
+  .tl-event::before { left: 122px; top: 50%; width: 34px; height: 4px; margin: -2px 0 0 -17px; }
+  .tl-event .tl-text, .tl-event.flip .tl-text { grid-area: 1 / 3; align-self: center; padding: 0 0 0 12px; }
+  .tl-event .tl-icon, .tl-event.flip .tl-icon { grid-area: 1 / 1; align-self: center; justify-self: center; margin: 0; height: 80px; max-width: 92px; }
+  .tl-time { font-size: 20px; } .tl-label { font-size: 16px; }
+  .tl-ribbon { height: 96px; }
+  .tl-ribbon img { left: 122px; width: 86px; transform: translate(-43.5%, -49.7%) rotate(90deg); transform-origin: 43.5% 49.7%; }
 }
 @media (max-width: 760px) {
   body { font-size: 18px; }
