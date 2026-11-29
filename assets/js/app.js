@@ -250,6 +250,8 @@
     ]));
     details.sections.forEach(function (sec) {
       var items = sec.items;
+      var venue = /^ceremony$/i.test(sec.title) ? venueSection(sec) : null;
+      if (venue) { detailsEl.appendChild(venue); return; }
       var isGallery = items.length > 0 && items.every(function (it) { return it.image && !it.text && !it.time && !it.address; });
       var isTimeline = !isGallery && items.length > 1 && items.every(function (it) { return it.time && !it.text && !it.address && !it.image; });
       var block = el('section', { class: 'detail-section' + (isTimeline ? ' timeline' : '') + (isGallery ? ' gallery' : '') }, [el('h3', { class: 'detail-title', text: sec.title })]);
@@ -275,6 +277,43 @@
       detailsEl.appendChild(block);
     });
     detailsEl.hidden = false;
+  }
+
+  // The Ceremony design: the place (the row with an address, map or picture), then rows with a
+  // time as the schedule, then the other rows as notes, whatever their order in the Sheet.
+  function venueSection(sec) {
+    var place = sec.items.filter(function (it) { return it.address || it.map || it.image; })[0];
+    if (!place) return null;
+    var rest = sec.items.filter(function (it) { return it !== place; });
+    var times = (place.time ? [{ time: place.time, heading: '' }] : []).concat(rest.filter(function (it) { return it.time; }));
+    var notes = rest.filter(function (it) { return !it.time; });
+    var where = [place.heading, place.address].filter(Boolean).join(', ');
+    var mapHref = place.map || (where ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(where) : '');
+    function clock(t) { return t.replace(/^(\d):/, '0$1:').replace(/\s+/g, '').toUpperCase(); }   // 1:45 PM -> 01:45PM
+    var schedule = times.length ? el('dl', { class: 'venue-times' + (times.some(function (it) { return it.heading || it.text; }) ? '' : ' bare') }) : null;
+    times.forEach(function (it) {
+      schedule.appendChild(el('dt', { text: clock(it.time) }));
+      schedule.appendChild(el('dd', { text: [it.heading, it.text].filter(Boolean).join(' – ') }));
+    });
+    return el('section', { class: 'venue' }, [
+      el('div', { class: 'venue-info' }, [
+        el('h3', { class: 'venue-title', text: sec.title }),
+        place.heading ? el('p', { class: 'venue-name', text: place.heading }) : null,
+        place.address ? el('p', { class: 'venue-address', text: place.address }) : null,
+        place.text ? el('div', { class: 'venue-text' }, [multiline(place.text)]) : null,
+        schedule
+      ]),
+      place.image || mapHref ? el('div', { class: 'venue-place' }, [
+        place.image ? photo(place.image, place.heading, 'venue') : null,
+        mapHref ? el('a', { class: 'venue-map', href: mapHref, target: '_blank', rel: 'noopener', text: 'View Map' }) : null
+      ]) : null,
+      notes.length ? el('div', { class: 'venue-notes' }, notes.map(function (it) {
+        return el('div', {}, [
+          it.heading ? el('h4', { class: 'venue-note-title', text: it.heading }) : null,
+          it.text ? el('div', { class: 'venue-text' }, [multiline(it.text)]) : null
+        ]);
+      })) : null
+    ]);
   }
 
   /* ---------- private photos: fetched through the script after the text is on screen ---------- */
