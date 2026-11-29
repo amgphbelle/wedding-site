@@ -435,7 +435,7 @@
     if (!node) return;
     if (!document.documentElement.classList.contains('splash-on')) { node.parentNode.removeChild(node); return; }
     try { sessionStorage.setItem(SPLASH_KEY, '1'); } catch (e) {}
-    splash = { node: node, t0: now(), timers: [], settled: false, done: false, verified: false, sealedAt: 0, sealing: false };
+    splash = { node: node, t0: now(), timers: [], settled: false, done: false, verified: false, hurry: false, sealedAt: 0, sealing: false };
     splash.pictures = loadEnvelope(node);
     document.body.classList.add('no-scroll');
     node.addEventListener('click', splashTap);
@@ -445,15 +445,21 @@
   }
   function splashTap(e) {
     if (!splash || splash.done) return;
-    if (!splash.sealing) leaveMonogram(true);
+    if (!splash.sealing) skipMonogram();
     else if (splash.sealedAt && e.target.closest('.envelope')) openEnvelope();
+  }
+  // skips the drawing, never the envelope: while the code is still being checked, move on the moment it is
+  function skipMonogram() {
+    if (splash.settled) { leaveMonogram(true); return; }
+    splash.hurry = true;
+    splash.node.classList.add('slow', 'hurry');   // "Finding your invitation…" instead of "Tap to skip"
   }
   function splashKey(e) {
     if (e.key !== 'Escape' && e.key !== 'Enter' && e.key !== ' ') return;
     e.preventDefault();
     if (!splash || splash.done) return;
     if (e.key === 'Escape') endSplash(true);
-    else if (!splash.sealing) leaveMonogram(true);
+    else if (!splash.sealing) skipMonogram();
     else if (splash.sealedAt) openEnvelope();
   }
   function loadEnvelope(node) {
@@ -505,7 +511,7 @@
   // called once we know whether the code checked out (or that there's no code)
   function splashReady(verified) {
     if (!splash || splash.done || splash.settled) return;
-    var sp = splash, wait = Math.max(0, (verified ? SPLASH_MIN_VERIFIED : SPLASH_MIN) - (now() - sp.t0));
+    var sp = splash, wait = sp.hurry ? 0 : Math.max(0, (verified ? SPLASH_MIN_VERIFIED : SPLASH_MIN) - (now() - sp.t0));
     sp.settled = true;
     sp.verified = verified;
     sp.node.classList.remove('slow');
