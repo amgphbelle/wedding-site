@@ -252,6 +252,7 @@
       var items = sec.items;
       var venue = /^(ceremony|venue)$/i.test(sec.title) ? venueSection(sec) : null;
       if (venue) { detailsEl.appendChild(venue); return; }
+      if (/^timeline$/i.test(sec.title) && items.length) { detailsEl.appendChild(timelineSection(sec)); return; }
       var isGallery = items.length > 0 && items.every(function (it) { return it.image && !it.text && !it.time && !it.address; });
       var isTimeline = !isGallery && items.length > 1 && items.every(function (it) { return it.time && !it.text && !it.address && !it.image; });
       var block = el('section', { class: 'detail-section' + (isTimeline ? ' timeline' : '') + (isGallery ? ' gallery' : '') }, [el('h3', { class: 'detail-title', text: sec.title })]);
@@ -279,6 +280,31 @@
     detailsEl.hidden = false;
   }
 
+  function clock(t) { return t.replace(/^(\d):/, '0$1:').replace(/\s+/g, '').toUpperCase(); }   // 1:45 PM -> 01:45PM
+
+  // The Timeline design: one row per event. Its Description names the icon; any other text there
+  // shows under the label. The ribbon is tied halfway.
+  var TIMELINE_ICONS = ['church', 'rings', 'camera', 'cocktail', 'registration', 'dinner'];
+  function timelineSection(sec) {
+    var items = sec.items, half = Math.ceil(items.length / 2);
+    var list = el('ol', { class: 'tl', style: '--first:' + half + ';--second:' + Math.max(1, items.length - half) });
+    items.forEach(function (it, i) {
+      var key = it.text.trim().toLowerCase(), icon = TIMELINE_ICONS.indexOf(key) >= 0 ? key : '';
+      list.appendChild(el('li', { class: 'tl-event' + (i % 2 ? ' flip' : '') }, [
+        el('div', { class: 'tl-text' }, [
+          it.time ? el('p', { class: 'tl-time', text: clock(it.time) }) : null,
+          it.heading ? el('p', { class: 'tl-label', text: it.heading }) : null,
+          it.text && !icon ? el('p', { class: 'tl-more', text: it.text }) : null
+        ]),
+        icon ? el('img', { class: 'tl-icon', src: 'assets/img/timeline-' + icon + '.png', alt: '', loading: 'lazy' }) : null
+      ]));
+      if (i === half - 1 && items.length > 1) list.appendChild(el('li', { class: 'tl-ribbon', role: 'presentation', 'aria-hidden': 'true' }, [
+        el('img', { src: 'assets/img/timeline-ribbon.png', alt: '', loading: 'lazy' })
+      ]));
+    });
+    return el('section', { class: 'timeline-section' }, [el('h3', { class: 'venue-title', text: sec.title }), list]);
+  }
+
   // The Ceremony and Venue design: the place (the row with an address or map), rows with a time as
   // the schedule, rows with a picture as captioned pictures, and the other rows as notes. The big
   // picture on the right is the place's own; without one, it's the last picture row, and the one
@@ -298,7 +324,6 @@
     }
     var where = [place.heading, place.address].filter(Boolean).join(', ');
     var mapHref = place.map || (where ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(where) : '');
-    function clock(t) { return t.replace(/^(\d):/, '0$1:').replace(/\s+/g, '').toUpperCase(); }   // 1:45 PM -> 01:45PM
     var schedule = times.length ? el('dl', { class: 'venue-times' + (times.some(function (it) { return it.heading || it.text; }) ? '' : ' bare') }) : null;
     times.forEach(function (it) {
       schedule.appendChild(el('dt', { text: clock(it.time) }));
