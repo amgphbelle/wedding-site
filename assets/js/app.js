@@ -252,6 +252,7 @@
       var items = sec.items;
       var venue = /^(ceremony|venue)$/i.test(sec.title) ? venueSection(sec) : null;
       if (venue) { detailsEl.appendChild(venue); return; }
+      if (/^entourage$|\bnuptials$/i.test(sec.title) && items.length) { detailsEl.appendChild(entourageSection(sec)); return; }
       if (/^timeline$/i.test(sec.title) && items.length) { detailsEl.appendChild(timelineSection(sec)); return; }
       var isGallery = items.length > 0 && items.every(function (it) { return it.image && !it.text && !it.time && !it.address; });
       var isTimeline = !isGallery && items.length > 1 && items.every(function (it) { return it.time && !it.text && !it.address && !it.image; });
@@ -303,6 +304,46 @@
       ]));
     });
     return el('section', { class: 'timeline-section' }, [el('h3', { class: 'venue-title', text: sec.title }), list]);
+  }
+
+  // The entourage design: one row per group, Heading = the group, Description = its names (one per
+  // line or separated by semicolons; a † in front shows a gold cross). Groups are placed by their
+  // heading, whatever their order in the Sheet; ones that aren't listed here go at the end.
+  var ENTOURAGE = [
+    [['parents of the groom'], ['parents of the bride']],
+    [['principal sponsors']],
+    [['secondary sponsors']],
+    [['candle'], ['veil'], ['cord']],
+    [['ring bearer'], ['coin bearer']],
+    [['bible bearer'], ['flower girl']],
+    [['best man'], ['matron of honor', 'maid of honor']],
+    [['groomsmen'], ['bridesmaids']]
+  ];
+  function entourageSection(sec) {
+    var left = sec.items.slice();
+    function plain(t) { return t.toLowerCase().replace(/s\b/g, '').replace(/\s+/g, ' ').trim(); }   // "Maids of Honor" = "Maid of Honor"
+    function take(name) {
+      for (var i = 0; i < left.length; i++) if (plain(left[i].heading) === plain(name)) return left.splice(i, 1)[0];
+      return null;
+    }
+    function group(it) {
+      var names = it.text.split(/[\n;]+/).map(function (n) { return n.trim(); }).filter(Boolean);
+      return el('div', { class: 'ent-group' + (names.length ? '' : ' ent-sub') }, [
+        it.heading ? el('h4', { text: it.heading }) : null,
+        names.length ? el('ul', {}, names.map(function (n) {
+          var late = /^[†✝]\s*/.test(n);
+          return el('li', {}, [late ? el('span', { class: 'ent-cross', role: 'img', 'aria-label': 'cross' }) : null, n.replace(/^[†✝]\s*/, '')]);
+        })) : null
+      ]);
+    }
+    function row(cells) { return el('div', { class: 'ent-row ent-' + cells.length }, cells.map(function (its) { return el('div', { class: 'ent-cell' }, its.map(group)); })); }
+    var rows = [];
+    ENTOURAGE.forEach(function (cells) {
+      var found = cells.map(function (names) { return names.map(take).filter(Boolean); }).filter(function (c) { return c.length; });
+      if (found.length) rows.push(row(found));
+    });
+    left.forEach(function (it) { rows.push(row([[it]])); });
+    return el('section', { class: 'entourage' }, [el('h3', { class: 'ent-title', text: sec.title })].concat(rows));
   }
 
   // The Ceremony and Venue design: the place (the row with an address or map), rows with a time as
