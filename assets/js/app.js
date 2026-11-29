@@ -420,11 +420,16 @@
   }
 
   /* ---------- monogram loading screen ----------
-     The monogram starts writing itself on a full screen while the invitation loads. Once we know
-     whether the code is good, the screen fades and the monogram glides into its place at the top,
-     still writing, so nobody waits for the drawing to finish. Once per visit; tap or a key skips it. */
+     The monogram starts writing itself on a full screen while the invitation loads, so nobody waits
+     for the drawing to finish. With a good code, a sealed envelope follows: tapping the seal (or
+     waiting a while) opens it onto the website. Without one, the screen fades and the monogram
+     glides into its place at the top, still writing. Once per visit; tap or a key skips ahead. */
   var SPLASH_KEY = 'wedding-splash-seen';
   var SPLASH_MIN = 1500, CAPTION_AT = 900, CAPTION_HOLD = 1800, SLOW_AT = 4000, GIVE_UP = 11000;
+  var ENVELOPE_LOAD = 2000;   // longest extra wait for the envelope pictures; after that, skip the envelope
+  var ENVELOPE_WAIT = 5000;  // opens by itself after this long
+  var ENVELOPE_GUARD = 700;   // ignore taps while it's still appearing (e.g. a double tap on the monogram)
+  var SEAL_FADE = 450;
   var splash = null;
   function now() { return window.performance && performance.now ? performance.now() : Date.now(); }
   function startSplash() {
@@ -432,21 +437,81 @@
     if (!node) return;
     if (!document.documentElement.classList.contains('splash-on')) { node.parentNode.removeChild(node); return; }
     try { sessionStorage.setItem(SPLASH_KEY, '1'); } catch (e) {}
-    splash = { node: node, t0: now(), timers: [], settled: false, done: false };
+    splash = { node: node, t0: now(), timers: [], settled: false, done: false, verified: false, sealedAt: 0, sealing: false, opening: false };
+    splash.pictures = loadEnvelope(node);
     document.body.classList.add('no-scroll');
-    node.addEventListener('click', function () { endSplash(true); });
+    node.addEventListener('click', splashTap);
     document.addEventListener('keydown', splashKey);
     splash.timers.push(setTimeout(function () { if (splash && !splash.settled && state.code) node.classList.add('slow'); }, SLOW_AT));
-    splash.timers.push(setTimeout(function () { endSplash(true); }, GIVE_UP));
+    splash.timers.push(setTimeout(function () { leaveMonogram(true); }, GIVE_UP));
+  }
+  function splashTap(e) {
+    if (!splash || splash.done) return;
+    if (!splash.sealing) leaveMonogram(true);
+    else if (splash.sealedAt && e.target.closest('.envelope')) openEnvelope();
   }
   function splashKey(e) {
-    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); endSplash(true); }
+    if (e.key !== 'Escape' && e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    if (!splash || splash.done) return;
+    if (e.key === 'Escape') endSplash(true);
+    else if (!splash.sealing) leaveMonogram(true);
+    else if (splash.sealedAt) openEnvelope();
+  }
+  function loadEnvelope(node) {
+    return Promise.all([].map.call(node.querySelectorAll('.envelope img'), function (img) {
+      return new Promise(function (resolve, reject) { img.onload = resolve; img.onerror = reject; img.src = img.getAttribute('data-src'); });
+    })).then(function () { return true; }, function () { return false; });
+  }
+  // the monogram is done (or was skipped): the envelope if the code checked out, otherwise the page
+  function leaveMonogram(skipped) {
+    if (!splash || splash.done || splash.sealing) return;
+    if (!splash.verified) { endSplash(skipped); return; }
+    var sp = splash, decided = false;
+    function go(ready) {
+      if (decided || sp.done) return;
+      decided = true;
+      if (ready) showEnvelope(sp); else endSplash(skipped);
+    }
+    sp.sealing = true;
+    sp.timers.forEach(clearTimeout);
+    sp.timers = [setTimeout(function () { go(false); }, ENVELOPE_LOAD)];
+    sp.pictures.then(go);
+  }
+  function showEnvelope(sp) {
+    sp.timers.forEach(clearTimeout);
+    sp.sealedAt = now();
+    sp.node.removeAttribute('aria-hidden');   // the seal is a real button
+    sp.node.classList.add('sealed');
+    sp.timers = [
+      setTimeout(placeMonogram, 650),         // faded out by now; it waits in its place on the page behind
+      setTimeout(openEnvelope, ENVELOPE_WAIT)
+    ];
+  }
+  function openEnvelope() {
+    var sp = splash;
+    if (!sp || sp.done || sp.opening || now() - sp.sealedAt < ENVELOPE_GUARD) return;
+    sp.opening = true;
+    sp.timers.forEach(clearTimeout);
+    placeMonogram();
+    sp.node.classList.add('opening');         // the seal goes first, then the envelope
+    sp.timers = [setTimeout(function () { endSplash(false); }, SEAL_FADE)];
+  }
+  function placeMonogram() {
+    var canvas = document.getElementById('monogram'), fallback = document.getElementById('monogram-fallback'), spot = fallback.parentNode;
+    if (canvas) {
+      if (canvas.parentNode !== spot) spot.insertBefore(canvas, fallback);
+      canvas.style.transition = canvas.style.transform = canvas.style.transformOrigin = '';
+      if (!canvas.hidden) fallback.hidden = true;
+    }
+    fallback.style.visibility = '';
   }
   // called once we know whether the code checked out (or that there's no code)
   function splashReady(verified) {
     if (!splash || splash.done || splash.settled) return;
     var sp = splash, t = now() - sp.t0, wait;
     sp.settled = true;
+    sp.verified = verified;
     sp.node.classList.remove('slow');
     if (verified) {
       var showAt = Math.max(t, CAPTION_AT);
@@ -455,7 +520,7 @@
     } else {
       wait = Math.max(0, SPLASH_MIN - t);
     }
-    sp.timers.push(setTimeout(function () { endSplash(false); }, wait));
+    sp.timers.push(setTimeout(function () { leaveMonogram(false); }, wait));
   }
   function whenFontsReady(fn) {
     var called = false;
@@ -474,12 +539,7 @@
     var drawing = canvas && !canvas.hidden && canvas.parentNode !== spot;
     var dur = skipped ? 550 : 1000;
     function finish() {
-      if (canvas) {
-        if (canvas.parentNode !== spot) spot.insertBefore(canvas, fallback);
-        canvas.style.transition = canvas.style.transform = canvas.style.transformOrigin = '';
-        if (!canvas.hidden) fallback.hidden = true;
-      }
-      fallback.style.visibility = '';
+      placeMonogram();
       if (node.parentNode) node.parentNode.removeChild(node);
       document.documentElement.classList.remove('splash-on');
       document.body.classList.remove('no-scroll');
