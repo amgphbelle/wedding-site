@@ -300,6 +300,36 @@ textarea { resize: vertical; min-height: 88px; }
 .timeline .detail-body { padding-left: 30px; }
 .timeline .detail-body h4 { font-size: 20px; font-weight: 500; }
 
+/* ---------- ceremony ---------- */
+.venue {
+  display: grid; grid-template: 'info place' auto 'notes place' auto / minmax(0, 5fr) minmax(0, 7fr); column-gap: 32px;
+  margin: 56px calc((100% - min(1040px, 100vw - 64px)) / 2) 0;   /* wider than the other sections */
+}
+.venue-info { grid-area: info; text-align: center; align-self: end; }
+.venue-place { grid-area: place; align-self: center; text-align: center; }
+.venue-notes { grid-area: notes; text-align: center; }
+.venue-title { margin: 0; font-family: var(--script); font-weight: 400; font-size: clamp(72px, 8vw, 92px); line-height: 1.1; color: var(--burgundy); }
+.venue-name {
+  margin: 14px auto 0; max-width: 13em; color: var(--coral); text-transform: uppercase; text-wrap: balance;
+  font-family: 'Copse', var(--serif); font-size: 25px; letter-spacing: .1em; line-height: 1.08;
+}
+.venue-address { margin: 10px 0 0; color: var(--burgundy); text-transform: uppercase; font-family: 'Copse', var(--serif); font-size: 18px; letter-spacing: .08em; line-height: 1.25; text-wrap: balance; }
+.venue-times { display: inline-grid; grid-template-columns: auto auto; gap: 2px 14px; align-items: baseline; margin: 10px 0 0; color: var(--burgundy); line-height: 1.3; }
+.venue-times dt { font-family: 'Copse', var(--serif); font-size: 18px; letter-spacing: .08em; text-align: right; }
+.venue-times dd { margin: 0; font-family: 'Instrument Serif', var(--serif); font-style: italic; font-weight: 400; font-size: 22px; text-align: left; }
+.venue-times.bare { grid-template-columns: auto; } .venue-times.bare dd { display: none; }
+.venue-note-title { margin: 26px 0 0; font-family: 'Parisienne', 'Snell Roundhand', cursive; font-weight: 400; font-size: 40px; line-height: 1.2; color: var(--coral); -webkit-text-stroke: .5px var(--coral); }
+.venue-text { margin: 4px auto 0; max-width: 400px; color: var(--burgundy); font-family: 'Instrument Serif', var(--serif); font-style: italic; font-weight: 400; font-size: 22px; line-height: 1.5; text-wrap: balance; }
+.venue-text p { margin: 0; }
+.photo-venue { aspect-ratio: 16 / 9; width: 100%; border-radius: 30px; }
+.photo-venue:not(.is-loading) { background: none; }
+.photo-venue::after { content: ''; position: absolute; inset: 15px; border: 3px solid rgba(255, 255, 255, .85); border-radius: 22px; pointer-events: none; }
+.venue-map {
+  display: inline-block; margin-top: 26px; padding: 8px 16px 9px; border-radius: 10px; background: var(--burgundy); color: #FFF7F4; text-decoration: none;
+  font-family: 'Copse', var(--serif); font-size: 28px; line-height: 1.15; text-transform: uppercase;
+}
+.venue-map:hover { background: var(--burgundy-deep); }
+
 /* ---------- photos ---------- */
 .photo { position: relative; margin: 0; background: linear-gradient(110deg, #EFE7E6 30%, #F8F2F1 50%, #EFE7E6 70%) 0 0 / 300% 100%; overflow: hidden; }
 .photo.is-loading { animation: shimmer 1.6s linear infinite; }
@@ -329,6 +359,12 @@ textarea { resize: vertical; min-height: 88px; }
 .noscript { text-align: center; }
 
 /* ---------- phones ---------- */
+@media (max-width: 860px) {
+  .venue { grid-template: 'info' auto 'place' auto 'notes' auto / minmax(0, 1fr); margin-left: 0; margin-right: 0; }
+  .venue-place { margin-top: 24px; }
+  .photo-venue { border-radius: 24px; } .photo-venue::after { inset: 11px; border-width: 2px; border-radius: 17px; }
+  .venue-map { margin-top: 20px; font-size: 22px; }
+}
 @media (max-width: 760px) {
   body { font-size: 18px; }
   .hero { padding-top: 20px; }
@@ -357,6 +393,8 @@ textarea { resize: vertical; min-height: 88px; }
   .timeline .detail-body { padding-left: 24px; }
 }
 @media (max-width: 380px) {
+  .venue-times { column-gap: 10px; } .venue-times dt { font-size: 16px; } .venue-times dd { font-size: 20px; }
+  .venue-note-title { font-size: 36px; }
   .code-row { gap: 8px; }
   .code-row input { font-size: 17px; letter-spacing: .04em; padding-left: 6px; padding-right: 6px; }
   .code-row .btn { padding-left: 12px; padding-right: 12px; letter-spacing: .08em; }
