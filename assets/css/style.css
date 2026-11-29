@@ -126,10 +126,10 @@ html.splash-on .splash.sealed { cursor: default; animation: envelope-give-up .4s
   margin: 22px auto 0; max-width: 21em; color: #d43864; text-transform: uppercase; text-wrap: balance;
   font-family: 'EB Garamond', var(--serif); font-weight: 400; font-size: clamp(17px, 1.7vw, 20px); letter-spacing: .1em; line-height: 1.35;
 }
-.join-line { margin: 14px 0 0; color: var(--coral); font-family: 'Instrument Serif', var(--serif); font-weight: 400; font-size: clamp(24px, 2.6vw, 30px); line-height: 1.2; }
+.join-line { margin: 14px 0 0; color: var(--coral); font-family: 'Instrument Serif', var(--serif); font-style: italic; font-weight: 400; font-size: clamp(17px, 1.7vw, 20px); line-height: 1.2; }
 .date {
   margin: 6px 0 0; color: var(--burgundy); text-transform: uppercase;
-  font-family: var(--serif); font-weight: 500; font-size: clamp(26px, 3.4vw, 38px); letter-spacing: .01em; line-height: 1.1;
+  font-family: 'Instrument Serif', var(--serif); font-weight: 400; font-size: clamp(26px, 3.4vw, 38px); letter-spacing: .01em; line-height: 1.1;
 }
 .city { margin: 4px 0 0; font-family: var(--script); color: var(--burgundy); font-size: clamp(26px, 3.2vw, 34px); line-height: 1.2; }
 .deadline {
@@ -270,6 +270,16 @@ textarea { resize: vertical; min-height: 88px; }
 .loading { display: flex; align-items: center; justify-content: center; gap: 12px; color: var(--muted); padding: 24px 0; }
 .spinner { width: 18px; height: 18px; border: 2px solid rgba(126, 16, 32, .2); border-top-color: var(--burgundy); border-radius: 50%; animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- revolving pictures ---------- */
+.slideshow {
+  position: relative; overflow: hidden; margin: 44px -16px 0; cursor: grab; touch-action: pan-y;   /* sideways spins, up and down still scrolls */
+  -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.slideshow.dragging { cursor: grabbing; }
+.slideshow:focus-visible { outline-offset: -4px; }
+.slide { position: absolute; left: 50%; top: 0; will-change: transform; pointer-events: none; }
+.slide canvas { display: block; filter: drop-shadow(0 8px 12px rgba(80, 30, 30, .2)); }
 
 /* ---------- details ---------- */
 .details { max-width: 760px; margin: 56px auto 0; scroll-margin-top: 56px; }
