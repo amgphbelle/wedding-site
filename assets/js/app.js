@@ -250,7 +250,7 @@
     ]));
     details.sections.forEach(function (sec) {
       var items = sec.items;
-      var venue = /^ceremony$/i.test(sec.title) ? venueSection(sec) : null;
+      var venue = /^(ceremony|venue)$/i.test(sec.title) ? venueSection(sec) : null;
       if (venue) { detailsEl.appendChild(venue); return; }
       var isGallery = items.length > 0 && items.every(function (it) { return it.image && !it.text && !it.time && !it.address; });
       var isTimeline = !isGallery && items.length > 1 && items.every(function (it) { return it.time && !it.text && !it.address && !it.image; });
@@ -279,14 +279,23 @@
     detailsEl.hidden = false;
   }
 
-  // The Ceremony design: the place (the row with an address, map or picture), then rows with a
-  // time as the schedule, then the other rows as notes, whatever their order in the Sheet.
+  // The Ceremony and Venue design: the place (the row with an address or map), rows with a time as
+  // the schedule, rows with a picture as captioned pictures, and the other rows as notes. The big
+  // picture on the right is the place's own; without one, it's the last picture row, and the one
+  // before it goes on the left under the address.
   function venueSection(sec) {
-    var place = sec.items.filter(function (it) { return it.address || it.map || it.image; })[0];
+    var place = sec.items.filter(function (it) { return it.address || it.map; })[0] || sec.items.filter(function (it) { return it.image; })[0];
     if (!place) return null;
     var rest = sec.items.filter(function (it) { return it !== place; });
     var times = (place.time ? [{ time: place.time, heading: '' }] : []).concat(rest.filter(function (it) { return it.time; }));
-    var notes = rest.filter(function (it) { return !it.time; });
+    var pics = rest.filter(function (it) { return it.image && !it.time; });
+    var notes = rest.filter(function (it) { return !it.time && !it.image; });
+    var big = place.image ? place : pics.pop(), small = pics.pop();
+    function picture(it) { return it ? photo(it.image, it.heading, 'venue') : null; }
+    function caption(it) {   // a picture row's heading, in square brackets
+      var t = it && it !== place ? it.heading.replace(/^\[|\]$/g, '') : '';
+      return t ? el('p', { class: 'venue-caption', text: '[' + t + ']' }) : null;
+    }
     var where = [place.heading, place.address].filter(Boolean).join(', ');
     var mapHref = place.map || (where ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(where) : '');
     function clock(t) { return t.replace(/^(\d):/, '0$1:').replace(/\s+/g, '').toUpperCase(); }   // 1:45 PM -> 01:45PM
@@ -295,7 +304,7 @@
       schedule.appendChild(el('dt', { text: clock(it.time) }));
       schedule.appendChild(el('dd', { text: [it.heading, it.text].filter(Boolean).join(' – ') }));
     });
-    return el('section', { class: 'venue' }, [
+    return el('section', { class: 'venue' + (small ? ' venue-two' : '') }, [
       el('div', { class: 'venue-info' }, [
         el('h3', { class: 'venue-title', text: sec.title }),
         place.heading ? el('p', { class: 'venue-name', text: place.heading }) : null,
@@ -303,8 +312,9 @@
         place.text ? el('div', { class: 'venue-text' }, [multiline(place.text)]) : null,
         schedule
       ]),
-      place.image || mapHref ? el('div', { class: 'venue-place' }, [
-        place.image ? photo(place.image, place.heading, 'venue') : null,
+      small ? el('div', { class: 'venue-small' }, [picture(small), caption(small)]) : null,
+      big || mapHref ? el('div', { class: 'venue-place' }, [
+        picture(big), caption(big),
         mapHref ? el('a', { class: 'venue-map', href: mapHref, target: '_blank', rel: 'noopener', text: 'View Map' }) : null
       ]) : null,
       notes.length ? el('div', { class: 'venue-notes' }, notes.map(function (it) {
