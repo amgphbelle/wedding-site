@@ -252,6 +252,7 @@
       var items = sec.items;
       var venue = /^(ceremony|venue)$/i.test(sec.title) ? venueSection(sec) : null;
       if (venue) { detailsEl.appendChild(venue); return; }
+      if (/^attire\s+guide$/i.test(sec.title) && items.length) { detailsEl.appendChild(attireSection(sec)); return; }
       if (/^entourage$|\bnuptials$/i.test(sec.title) && items.length) { detailsEl.appendChild(entourageSection(sec)); return; }
       if (/^timeline$/i.test(sec.title) && items.length) { detailsEl.appendChild(timelineSection(sec)); return; }
       var isGallery = items.length > 0 && items.every(function (it) { return it.image && !it.text && !it.time && !it.address; });
@@ -346,6 +347,33 @@
     });
     left.forEach(function (it) { rows.push(row([[it]])); });
     return el('section', { class: 'entourage' }, [el('h3', { class: 'ent-title', text: sec.title })].concat(rows));
+  }
+
+  // Attire Guide section: intro paragraph, then sponsor groups side by side.
+  // Each sponsor group: Drive-served illustration image on top, all-caps heading,
+  // then the gentlemen / ladies dress-code lines beneath it.
+  function attireSection(sec) {
+    var intro = null, sponsors = null, groups = [];
+    sec.items.forEach(function (it) {
+      if (!it.heading && it.text && !it.image) intro = it;            // intro paragraph row
+      else if (it.heading === 'Sponsors' && !it.text && !it.image) sponsors = it;   // sub-title row
+      else groups.push(it);                                           // sponsor groups: image + heading + dress code
+    });
+    var nodes = [];
+    if (intro) nodes.push(el('p', { class: 'attire-intro', text: intro.text }));
+    if (sponsors) nodes.push(el('h3', { class: 'attire-sub', text: sponsors.heading }));
+    if (groups.length) {
+      nodes.push(el('div', { class: 'attire-grid' }, groups.map(function (g) {
+        return el('div', { class: 'attire-group' }, [
+          g.image ? photo(g.image, null, 'portrait') : null,
+          g.heading ? el('h4', { class: 'attire-heading', text: g.heading }) : null,
+          g.text ? el('div', { class: 'attire-code' }, g.text.split('\n').map(function (line) {
+            return el('p', { text: line });
+          })) : null
+        ]);
+      })));
+    }
+    return el('section', { class: 'attire' }, nodes);
   }
 
   // The Ceremony and Venue design: the place (the row with an address or map), rows with a time as
