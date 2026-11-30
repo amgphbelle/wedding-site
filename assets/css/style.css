@@ -206,7 +206,7 @@ main { padding: 0 16px 48px; }
 .code-form { max-width: 380px; margin: 0 auto; text-align: left; }
 .code-row { display: flex; gap: 10px; }
 .code-row input { flex: 1; min-width: 0; text-transform: uppercase; letter-spacing: .16em; text-align: center; }
-.code-row .btn { flex: none; }
+#rsvp-card .rsvp-continue { margin-top: 26px; }
 .code-row input::placeholder { letter-spacing: .08em; text-transform: none; }
 
 /* fields */
