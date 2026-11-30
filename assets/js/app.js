@@ -432,14 +432,15 @@
       if (it.text) paragraphs.push(it.text);
       if (it.image) qrImages.push(it.image);
     });
-    while (qrImages.length < 2) qrImages.push(null);   // always show two boxes
     var nodes = [];
     if (eyebrow) nodes.push(el('p', { class: 'gifts-eyebrow', text: eyebrow }));
     if (title) nodes.push(el('h3', { class: 'gifts-title', text: title }));
     paragraphs.forEach(function (p) { nodes.push(el('p', { class: 'gifts-text', text: p })); });
-    nodes.push(el('div', { class: 'gifts-qr' }, qrImages.map(function (img) {
-      return el('div', { class: 'gifts-box' }, img ? [photo(img, null, 'portrait')] : []);
-    })));
+    if (qrImages.length) {
+      nodes.push(el('div', { class: 'gifts-qr' }, qrImages.map(function (img) {
+        return el('div', { class: 'gifts-box' }, [photo(img, null, 'portrait')]);
+      })));
+    }
     return el('section', { class: 'gifts' }, nodes);
   }
 
