@@ -798,7 +798,7 @@
     if (!node) return;
     if (!document.documentElement.classList.contains('splash-on')) { node.parentNode.removeChild(node); return; }
     try { sessionStorage.setItem(SPLASH_KEY, '1'); } catch (e) {}
-    splash = { node: node, t0: now(), timers: [], settled: false, done: false, verified: false, hurry: false, sealedAt: 0, sealing: false };
+    splash = { node: node, t0: now(), timers: [], settled: false, done: false, verified: false, hurry: false, sealedAt: 0, sealing: false, noMonogram: false, monogramReady: false, monogramDone: false, monogramPlaying: false };
     splash.pictures = loadEnvelope(node);
     document.body.classList.add('no-scroll');
     node.addEventListener('click', splashTap);
@@ -830,9 +830,9 @@
       return new Promise(function (resolve, reject) { img.onload = resolve; img.onerror = reject; img.src = img.getAttribute('data-src'); });
     })).then(function () { return true; }, function () { return false; });
   }
-  // the monogram is done (or was skipped): the envelope if the code checked out, otherwise the page
+  // the monogram is done and the page is ready: the envelope if the code checked out, otherwise the page
   function leaveMonogram(skipped) {
-    if (!splash || splash.done || splash.sealing) return;
+    if (!splash || splash.done || splash.sealing || !splash.settled || !splash.monogramDone) return;
     if (!splash.verified) { endSplash(skipped); return; }
     var sp = splash, decided = false;
     function go(ready) {
@@ -863,11 +863,11 @@
   // called once we know whether the code checked out (or that there's no code)
   function splashReady(verified) {
     if (!splash || splash.done || splash.settled) return;
-    var sp = splash, wait = sp.hurry ? 0 : Math.max(0, (verified ? SPLASH_MIN_VERIFIED : SPLASH_MIN) - (now() - sp.t0));
+    var sp = splash;
     sp.settled = true;
     sp.verified = verified;
     sp.node.classList.remove('slow');
-    sp.timers.push(setTimeout(function () { leaveMonogram(false); }, wait));
+    if (sp.noMonogram || sp.monogramDone) leaveMonogram(sp.hurry || false);
   }
   function whenFontsReady(fn) {
     var called = false;
@@ -895,10 +895,13 @@
 
   /* ---------- monogram ---------- */
   var redrawMonogram = null;   // set once the drawing is ready (and motion is welcome)
+  var monogramPlayer = null;
   function startMonogram() {
-    if (!window.MonogramPlayer || !window.MONOGRAM_DATA) return;
-    var mark = splash && splash.node.querySelector('.splash-mark');
-    if (!mark) return;
+    var sp = splash, mark = sp && sp.node.querySelector('.splash-mark');
+    if (!window.MonogramPlayer || !window.MONOGRAM_DATA || !mark) {
+      if (sp) { sp.noMonogram = true; sp.monogramDone = true; sp.monogramReady = true; if (sp.settled) leaveMonogram(sp.hurry || false); }
+      return;
+    }
     var canvas = document.createElement('canvas');
     canvas.id = 'monogram';
     canvas.width = 720; canvas.height = 720; canvas.hidden = true; canvas.className = 'monogram';
@@ -906,22 +909,38 @@
     var ghost = mark.querySelector('.splash-ghost');
     mark.appendChild(canvas);
     if (ghost) ghost.style.visibility = 'hidden';
-    var player = new MonogramPlayer(canvas, window.MONOGRAM_DATA);
+    var player = new MonogramPlayer(canvas, window.MONOGRAM_DATA, { onEnd: onMonogramEnd });
+    monogramPlayer = player;
     player.load().then(function () {
+      sp.monogramReady = true;
       canvas.hidden = false;
       mark.classList.add('drawing');
-      var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (reduce) player.showFinal();
-      else {
-        player.play();
-        redrawMonogram = function () { player.play(-0.5); };   // blank for half a second while the envelope fades
-      }
-      canvas.addEventListener('click', function () { if (splash) player.play(); });
+      redrawMonogram = function () { player.play(-0.5); };   // blank for half a second while the envelope fades
+      canvas.addEventListener('click', function () { if (splash && !splash.sealing) playMonogram(); });
+      playMonogram();   // page readiness does not cut a run short; onEnd checks it
     }).catch(function () {   // keep the static splash image
+      sp.noMonogram = true; sp.monogramDone = true; sp.monogramReady = true; sp.monogramPlaying = false;
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
       mark.classList.remove('drawing');
       if (ghost) ghost.style.visibility = '';
+      if (sp.settled) leaveMonogram(sp.hurry || false);
     });
+  }
+  function playMonogram() {
+    var sp = splash;
+    if (!sp || sp.done || sp.sealing || !monogramPlayer || sp.monogramPlaying) return;
+    sp.monogramPlaying = true;
+    sp.monogramDone = false;
+    monogramPlayer.play(0);
+  }
+  function onMonogramEnd() {
+    var sp = splash;
+    if (!sp || sp.done) return;
+    sp.monogramPlaying = false;
+    sp.monogramDone = true;   // at least one complete run has finished
+    if (sp.sealing) return;
+    if (sp.settled) leaveMonogram(sp.hurry || false);   // page ready: stop after this run
+    else if (!sp.noMonogram && !sp.done) playMonogram();   // not ready: animate again
   }
 
   /* ---------- start ---------- */
