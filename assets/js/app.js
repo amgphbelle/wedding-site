@@ -162,7 +162,7 @@
       el('h2', { class: 'section-title', text: 'RSVP' }),
       seatBadge(inv.guests.length),
       d.seatNote ? el('p', { class: 'seat-note', text: d.seatNote }) : null,
-      el('p', { class: 'lead' }, ['Kindly reply for each guest by ', el('strong', { class: 'rsvp-deadline', text: currentDeadline() }), '. Please see the event details below.']),
+      el('p', { class: 'lead rsvp-note' }, ['Kindly reply for each guest by ', el('strong', { class: 'rsvp-deadline', text: currentDeadline() }), '. Please see the event details below.']),
       form,
       el('p', { class: 'switch' }, [el('a', { href: '#', onclick: switchCode, text: 'Not you? Use a different code' })])
     ]);
@@ -492,7 +492,7 @@
       }
     });
     var nodes = [];
-    nodes.push(el('h3', { class: 'attire-sub', text: sec.title }));
+    nodes.push(el('h3', { class: 'attire-title', text: sec.title }));
     if (intro) nodes.push(el('p', { class: 'attire-intro', text: intro.text }));
     var sponsorBlocks = blocks.filter(function (b) { return b.heading === 'Sponsors'; });
     var sideBlocks = blocks.filter(function (b) { return b.heading !== 'Sponsors'; });
