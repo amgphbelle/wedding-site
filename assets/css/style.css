@@ -466,6 +466,12 @@ textarea { resize: vertical; min-height: 88px; }
 .footer { text-align: center; padding: 24px 16px 96px; color: var(--muted); font-size: 15px; letter-spacing: .2em; }
 .footer img { display: block; margin: 0 auto 6px; opacity: .9; }
 .footer p { margin: 0; }
+.footer-names, .footer-date-place, .footer-sep { display: inline; }
+
+@media (max-width: 760px) {
+  .footer-names, .footer-date-place { display: block; }
+  .footer-sep { display: none; }
+}
 .noscript { text-align: center; }
 
 /* ---------- phones ---------- */
