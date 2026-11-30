@@ -298,9 +298,9 @@ textarea { resize: vertical; min-height: 88px; }
   -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
 }
 .slideshow.dragging { cursor: grabbing; }
-.slideshow-hint { display: none; text-align: center; margin: 10px auto 24px; color: var(--muted); font-size: 14px; line-height: 1.4; letter-spacing: .04em; }
+.slideshow-hint { display: none; text-align: center; margin: 5px auto 24px; color: var(--muted); font-size: 14px; line-height: 1.4; letter-spacing: .04em; }
 #slideshow:not([hidden]) + .slideshow-hint { display: block; }
-.drag-finger { display: block; width: 3em; height: 3em; margin: 0 auto 6px; object-fit: contain; animation: drag-hint 2.4s ease-in-out infinite 1s; }
+.drag-finger { display: block; width: 3em; height: 3em; margin: 0 auto 3px; object-fit: contain; animation: drag-hint 3.2s ease-in-out infinite 1.5s; }
 @keyframes drag-hint {
   0%, 100% { transform: translateX(0) scale(1); }
   10% { transform: translateX(2px) scale(.92); }
