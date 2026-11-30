@@ -280,7 +280,7 @@ textarea { resize: vertical; min-height: 88px; }
   border-radius: 10px;
   padding: 8px 16px 9px;
   font-family: 'Copse', var(--serif);
-  font-size: clamp(22px, 3vw, 28px);
+  font-size: clamp(16px, 2vw, 20px);
   font-weight: 400;
   line-height: 1.15;
   letter-spacing: normal;
@@ -380,7 +380,7 @@ textarea { resize: vertical; min-height: 88px; }
 .photo-venue::after { content: ''; position: absolute; inset: 15px; border: 3px solid rgba(255, 255, 255, .85); border-radius: 22px; pointer-events: none; }
 .venue-map {
   display: inline-block; margin-top: 26px; padding: 8px 16px 9px; border-radius: 10px; background: var(--burgundy); color: #FFF7F4; text-decoration: none;
-  font-family: 'Copse', var(--serif); font-size: 28px; line-height: 1.15; text-transform: uppercase;
+  font-family: 'Copse', var(--serif); font-size: clamp(16px, 2vw, 20px); line-height: 1.15; text-transform: uppercase;
 }
 .venue-map:hover { background: var(--burgundy-deep); }
 
@@ -554,7 +554,7 @@ textarea { resize: vertical; min-height: 88px; }
   .venue-small { margin-top: 24px; padding-bottom: 0; }
   .venue-place { margin-top: 24px; }
   .photo-venue { border-radius: 24px; } .photo-venue::after { inset: 11px; border-width: 2px; border-radius: 17px; }
-  .venue-map { margin-top: 20px; font-size: 22px; }
+  .venue-map { margin-top: 20px; font-size: clamp(16px, 2vw, 20px); }
 }
 @media (max-width: 980px) {
   .timeline-section { margin-left: 0; margin-right: 0; }
