@@ -62,7 +62,7 @@
     var form = el('form', { class: 'code-form', onsubmit: function (e) { e.preventDefault(); var c = input.value.trim(); if (c) load(c, true); } }, [
       el('label', { for: 'code', class: 'field-label', text: 'Invitation code' }),
       el('div', { class: 'code-row' }, [input]),
-      el('button', { type: 'submit', class: 'btn rsvp-continue', text: 'Continue' })
+      el('button', { type: 'submit', class: 'btn rsvp-continue', text: 'Submit' })
     ]);
     show([
       el('h2', { class: 'section-title', text: 'RSVP' }), ornament(),
