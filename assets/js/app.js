@@ -159,10 +159,10 @@
     function fail(t) { status.textContent = t; status.className = 'form-status alert'; return false; }
 
     show([
-      el('h2', { class: 'venue-title', text: 'RSVP' }),
+      el('h2', { class: 'section-title', text: 'RSVP' }),
       seatBadge(inv.guests.length),
       d.seatNote ? el('p', { class: 'seat-note', text: d.seatNote }) : null,
-      el('p', { class: 'lead' }, ['Kindly reply for each guest by ', el('strong', { class: 'rsvp-deadline', text: currentDeadline() }), '. You’ll find all the details below.']),
+      el('p', { class: 'lead' }, ['Kindly reply for each guest by ', el('strong', { class: 'rsvp-deadline', text: currentDeadline() }), '. Please see the event details below.']),
       form,
       el('p', { class: 'switch' }, [el('a', { href: '#', onclick: switchCode, text: 'Not you? Use a different code' })])
     ]);
