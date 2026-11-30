@@ -440,6 +440,21 @@ textarea { resize: vertical; min-height: 88px; }
   .other-details-item p { font-size: 16px; line-height: 1.55; letter-spacing: .035em; }
 }
 
+/* ---------- reminders ---------- */
+.reminders { margin: 72px calc((100% - min(920px, 100vw - 64px)) / 2) 0; text-align: left; }
+.reminders-title { margin: 0 0 30px; font-family: var(--script); font-weight: 400; font-size: clamp(50px, 7vw, 80px); line-height: 1.1; color: var(--burgundy); text-wrap: balance; }
+.reminders-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+.reminder { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.reminder-img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: contain; background: none; margin-bottom: 12px; }
+.reminder-label { margin: 0; font-family: 'Copse', var(--serif); font-weight: 400; font-size: clamp(13px, 1.2vw, 16px); line-height: 1.4; letter-spacing: .06em; text-transform: uppercase; color: var(--burgundy); text-wrap: balance; }
+
+@media (max-width: 760px) {
+  .reminders { margin-top: 56px; }
+  .reminders-title { margin-bottom: 26px; }
+  .reminders-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; }
+  .reminder-label { font-size: 12px; letter-spacing: .04em; }
+}
+
 /* ---------- photos ---------- */
 .photo { position: relative; margin: 0; background: linear-gradient(110deg, #EFE7E6 30%, #F8F2F1 50%, #EFE7E6 70%) 0 0 / 300% 100%; overflow: hidden; }
 .photo.is-loading { animation: shimmer 1.6s linear infinite; }
