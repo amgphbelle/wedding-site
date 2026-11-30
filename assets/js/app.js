@@ -293,9 +293,13 @@
   }
 
   var navScrollHandler = null;
+  var lastRevealedNav = null;
+  var navClickTarget = null, navClickTimer = null;
   function clearNav() {
     if (!navEl) return;
     lastRevealedNav = null;
+    navClickTarget = null;
+    if (navClickTimer) { clearTimeout(navClickTimer); navClickTimer = null; }
     navEl.innerHTML = '';
     navEl.hidden = true;
     if (navScrollHandler) {
@@ -309,13 +313,17 @@
     if (!navEl) return;
     var links = Array.prototype.slice.call(navEl.querySelectorAll('.nav-link'));
     if (!links.length) return;
-    var marker = window.scrollY + (navEl.offsetHeight || 0) + 72 + 8;
+    var marker = window.scrollY + (navEl.offsetHeight || 0) + 72 + 72 + 8;
     var current = links[0];
-    links.forEach(function (link) {
-      var target = document.getElementById(link.getAttribute('href').slice(1));
-      if (target && target.getBoundingClientRect().top + window.scrollY <= marker) current = link;
-    });
-    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) current = links[links.length - 1];
+    if (navClickTarget && links.indexOf(navClickTarget) >= 0) {
+      current = navClickTarget;
+    } else {
+      links.forEach(function (link) {
+        var target = document.getElementById(link.getAttribute('href').slice(1));
+        if (target && target.getBoundingClientRect().top + window.scrollY <= marker) current = link;
+      });
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) current = links[links.length - 1];
+    }
     links.forEach(function (link) {
       var active = link === current;
       link.classList.toggle('is-active', active);
@@ -328,7 +336,6 @@
     }
   }
 
-  var lastRevealedNav = null;
   function revealActiveNav(link) {
     if (!navEl || !link) return;
     var max = navEl.scrollWidth - navEl.clientWidth;
@@ -378,6 +385,10 @@
       a.addEventListener('click', function (e) {
         e.preventDefault();
         var target = document.getElementById(link.target);
+        navClickTarget = a;
+        if (navClickTimer) clearTimeout(navClickTimer);
+        navClickTimer = setTimeout(function () { navClickTarget = null; navClickTimer = null; updateActiveNav(); }, 1000);
+        updateActiveNav();
         if (target) scrollToEl(target);
       });
       navEl.appendChild(a);
