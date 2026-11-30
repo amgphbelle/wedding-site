@@ -16,7 +16,7 @@
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; }
 body {
   margin: 0;
   min-height: 100vh;
@@ -140,6 +140,19 @@ html.splash-on .splash.sealed { cursor: default; animation: envelope-give-up .4s
 
 /* ---------- card ---------- */
 main { padding: 0 16px 48px; }
+
+/* ---------- sticky section navigation ---------- */
+.section-nav { position: sticky; top: 0; z-index: 30; margin: 0; padding: 8px clamp(12px, 3vw, 24px); background: rgba(245, 240, 240, .96); border-bottom: 1px solid rgba(196, 154, 99, .35); backdrop-filter: blur(10px); overflow-x: auto; scrollbar-width: none; display: flex; gap: 4px; }
+.section-nav::-webkit-scrollbar { display: none; }
+.section-nav[hidden] { display: none; }
+.nav-link { display: inline-block; flex: 0 0 auto; margin: 0; padding: 10px 14px; border-radius: 999px; font-family: 'Copse', var(--serif); font-weight: 400; font-size: 13px; line-height: 1.2; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; white-space: nowrap; color: var(--burgundy); }
+.nav-link:hover, .nav-link:focus-visible { background: rgba(196, 154, 99, .18); }
+#rsvp-card, .nav-target { scroll-margin-top: 72px; }
+
+@media (max-width: 760px) {
+  .section-nav { padding: 6px 12px; }
+  .nav-link { padding: 9px 11px; font-size: 11px; letter-spacing: .05em; }
+}
 .card {
   position: relative; max-width: 600px; margin: 8px auto 0; padding: clamp(28px, 5vw, 48px);
   background: rgba(255, 255, 255, .62);
