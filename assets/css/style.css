@@ -390,10 +390,14 @@ textarea { resize: vertical; min-height: 88px; }
 .attire-group .photo img { width: auto; height: clamp(220px, 34vw, 300px); object-fit: contain !important; opacity: 1 !important; }
 .attire-heading { margin: 0 0 10px; font-family: Quattrocento, var(--serif); font-weight: 400; font-size: clamp(16px, 1.3vw, 18px); letter-spacing: .12em; text-transform: uppercase; color: var(--burgundy); }
 .attire-code p { margin: 4px 0; font-family: Quattrocento, var(--serif); font-weight: 400; font-size: clamp(14px, 1.1vw, 16px); line-height: 1.4; color: var(--burgundy); text-transform: uppercase; letter-spacing: .04em; }
+.attire-swatches { display: flex; gap: 16px; justify-content: center; margin-top: 18px; }
+.attire-swatches .photo { background: none !important; aspect-ratio: auto !important; width: clamp(120px, 20vw, 200px); margin: 0; }
+.attire-swatches .photo img { width: auto; height: clamp(60px, 8vw, 100px); object-fit: contain !important; opacity: 1 !important; border: 1px solid #d9c9c0; border-radius: 4px; background: #fff; }
 
 @media (max-width: 760px) {
   .attire-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .attire-group .photo { width: min(220px, 100%); }
+  .attire-swatches { flex-direction: column; align-items: center; }
 }
 
 /* ---------- photos ---------- */
