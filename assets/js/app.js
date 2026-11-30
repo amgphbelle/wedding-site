@@ -255,6 +255,7 @@
       if (/^attire\s+guide$/i.test(sec.title) && items.length) { detailsEl.appendChild(attireSection(sec)); return; }
       if (/^gifts$/i.test(sec.title) && items.length) { detailsEl.appendChild(giftsSection(sec)); return; }
       if (/^other\s+details$/i.test(sec.title) && items.length) { detailsEl.appendChild(otherDetailsSection(sec)); return; }
+      if (/^reminders$/i.test(sec.title) && items.length) { detailsEl.appendChild(remindersSection(sec)); return; }
       if (/^entourage$|\bnuptials$/i.test(sec.title) && items.length) { detailsEl.appendChild(entourageSection(sec)); return; }
       if (/^timeline$/i.test(sec.title) && items.length) { detailsEl.appendChild(timelineSection(sec)); return; }
       var isGallery = items.length > 0 && items.every(function (it) { return it.image && !it.text && !it.time && !it.address; });
@@ -456,6 +457,24 @@
       ]));
     });
     return el('section', { class: 'other-details' }, nodes);
+  }
+
+  // Reminders: four squarish public-repo images, short label underneath each.
+  var REMINDER_IMAGES = [
+    'assets/img/reminders-be-on-time.png',
+    'assets/img/reminders-finish-the-event.png',
+    'assets/img/reminders-be-present.png',
+    'assets/img/reminders-enjoy-and-have-fun.png'
+  ];
+  function remindersSection(sec) {
+    var nodes = [el('h3', { class: 'reminders-title', text: sec.title })];
+    nodes.push(el('div', { class: 'reminders-grid' }, sec.items.slice(0, REMINDER_IMAGES.length).map(function (it, i) {
+      return el('div', { class: 'reminder' }, [
+        el('img', { class: 'reminder-img', src: REMINDER_IMAGES[i] || REMINDER_IMAGES[REMINDER_IMAGES.length - 1], alt: '', loading: 'lazy', decoding: 'async' }),
+        it.heading ? el('h4', { class: 'reminder-label', text: it.heading }) : null
+      ]);
+    })));
+    return el('section', { class: 'reminders' }, nodes);
   }
 
   // The Ceremony and Venue design: the place (the row with an address or map), rows with a time as
