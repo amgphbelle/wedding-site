@@ -162,6 +162,9 @@ main { padding: 0 16px 48px; }
   text-align: center;
 }
 .card::before { content: ''; position: absolute; inset: 7px; border: 1px solid rgba(196, 154, 99, .28); pointer-events: none; }
+#rsvp-card { max-width: 760px; margin-top: 56px; padding: 26px clamp(20px, 4vw, 40px); border-color: rgba(196, 154, 99, .4); }
+#rsvp-card .venue-title { margin: 0 0 14px; }
+#rsvp-card .lead { font-size: clamp(16px, 1.4vw, 18px); line-height: 1.5; }
 .fade-in { animation: fade .5s ease both; }
 @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
