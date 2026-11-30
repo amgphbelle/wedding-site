@@ -300,7 +300,7 @@ textarea { resize: vertical; min-height: 88px; }
 .slideshow.dragging { cursor: grabbing; }
 .slideshow-hint { display: none; text-align: center; margin: 10px auto 24px; color: var(--muted); font-size: 14px; line-height: 1.4; letter-spacing: .04em; }
 #slideshow:not([hidden]) + .slideshow-hint { display: block; }
-.drag-finger { display: inline-block; width: 1.5em; height: 1.5em; margin-right: 6px; vertical-align: middle; object-fit: contain; animation: drag-hint 1.4s ease-in-out infinite; }
+.drag-finger { display: block; width: 3em; height: 3em; margin: 0 auto 6px; object-fit: contain; animation: drag-hint 1.4s ease-in-out infinite; }
 @keyframes drag-hint {
   0% { transform: translateX(0) scale(1); }
   20% { transform: translateX(2px) scale(.92); }
