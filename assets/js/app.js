@@ -159,7 +159,7 @@
     function fail(t) { status.textContent = t; status.className = 'form-status alert'; return false; }
 
     show([
-      el('h2', { class: 'card-title', text: 'RSVP' }), ornament(),
+      el('h2', { class: 'venue-title', text: 'RSVP' }),
       seatBadge(inv.guests.length),
       d.seatNote ? el('p', { class: 'seat-note', text: d.seatNote }) : null,
       el('p', { class: 'lead' }, ['Kindly reply for each guest by ', el('strong', { class: 'rsvp-deadline', text: currentDeadline() }), '. You’ll find all the details below.']),
