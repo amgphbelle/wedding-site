@@ -631,7 +631,16 @@
     var amp = document.getElementById('amp'); if (amp) amp.hidden = !two;
     setText('date-text', c.dateText);
     setText('city-text', c.place);
-    setText('footer-text', [full, c.dateShort, c.place].filter(Boolean).join(' · '));
+    var datePlace = [c.dateShort, c.place].filter(Boolean).join(' · ');
+    var footerEl = document.getElementById('footer-text');
+    if (footerEl) {
+      footerEl.innerHTML = '';
+      footerEl.appendChild(el('span', { class: 'footer-names', text: full }));
+      if (datePlace) {
+        footerEl.appendChild(el('span', { class: 'footer-sep', 'aria-hidden': 'true', text: ' · ' }));
+        footerEl.appendChild(el('span', { class: 'footer-date-place', text: datePlace }));
+      }
+    }
     document.title = [full, c.dateShort, c.place].filter(Boolean).join(' · ');
     document.getElementById('hero').classList.remove('locked');
   }
