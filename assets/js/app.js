@@ -377,6 +377,7 @@
       }
     });
     var nodes = [];
+    nodes.push(el('h3', { class: 'attire-sub', text: sec.title }));
     if (intro) nodes.push(el('p', { class: 'attire-intro', text: intro.text }));
     var sponsorBlocks = blocks.filter(function (b) { return b.heading === 'Sponsors'; });
     var sideBlocks = blocks.filter(function (b) { return b.heading !== 'Sponsors'; });
