@@ -300,12 +300,14 @@ textarea { resize: vertical; min-height: 88px; }
 .slideshow.dragging { cursor: grabbing; }
 .slideshow-hint { display: none; text-align: center; margin: 10px auto 24px; color: var(--muted); font-size: 14px; line-height: 1.4; letter-spacing: .04em; }
 #slideshow:not([hidden]) + .slideshow-hint { display: block; }
-.drag-finger { display: block; width: 3em; height: 3em; margin: 0 auto 6px; object-fit: contain; animation: drag-hint 1.4s ease-in-out infinite; }
+.drag-finger { display: block; width: 3em; height: 3em; margin: 0 auto 6px; object-fit: contain; animation: drag-hint 2.4s ease-in-out infinite 1s; }
 @keyframes drag-hint {
-  0% { transform: translateX(0) scale(1); }
-  20% { transform: translateX(2px) scale(.92); }
-  55% { transform: translateX(24px) scale(.92); }
-  100% { transform: translateX(0) scale(1); }
+  0%, 100% { transform: translateX(0) scale(1); }
+  10% { transform: translateX(2px) scale(.92); }
+  35% { transform: translateX(24px) scale(.92); }
+  50% { transform: translateX(0) scale(1); }
+  60% { transform: translateX(-2px) scale(.92); }
+  85% { transform: translateX(-24px) scale(.92); }
 }
 @media (prefers-reduced-motion: reduce) { .drag-finger { animation: none; } }
 .slideshow:focus-visible { outline-offset: -4px; }
