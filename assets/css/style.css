@@ -242,6 +242,7 @@ textarea { resize: vertical; min-height: 88px; }
 .choice-no input:checked + span { background: #EFE6E6; border-color: var(--muted); color: var(--ink); }
 
 /* buttons */
+button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius: 0 !important; }
 .btn {
   display: inline-block; font: inherit; font-size: 16px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; text-decoration: none;
   color: #FFF7F4; background: var(--burgundy); border: 1px solid var(--burgundy); border-radius: 0; padding: 12px 22px; cursor: pointer;
