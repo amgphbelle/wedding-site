@@ -287,7 +287,7 @@ textarea { resize: vertical; min-height: 88px; }
 
 /* ---------- revolving pictures ---------- */
 .slideshow {
-  position: relative; overflow: hidden; margin: 44px -16px 0; cursor: grab; touch-action: pan-y;   /* sideways spins, up and down still scrolls */
+  position: relative; z-index: 1; overflow: hidden; margin: 44px -16px 0; cursor: grab; touch-action: pan-y;   /* sideways spins, up and down still scrolls */
   -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
 }
 .slideshow.dragging { cursor: grabbing; }
