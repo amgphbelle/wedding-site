@@ -318,6 +318,15 @@
       if (active) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     });
+    revealActiveNav(current);
+  }
+
+  function revealActiveNav(link) {
+    if (!navEl || !link) return;
+    var max = navEl.scrollWidth - navEl.clientWidth;
+    if (max <= 0) return;
+    var target = link.offsetLeft + link.offsetWidth / 2 - navEl.clientWidth / 2;
+    navEl.scrollLeft = Math.max(0, Math.min(max, target));
   }
 
   function setupScrollSpy() {
