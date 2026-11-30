@@ -175,6 +175,7 @@ main { padding: 0 16px 48px; }
 .ornament span { width: 64px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold-line), transparent); }
 .ornament i { font-style: normal; font-size: 13px; }
 .lead { margin: 0 auto 22px; max-width: 30em; }
+.rsvp-deadline { font-weight: 700; color: var(--burgundy); font-size: 1.1em; }
 .seat-card {
   display: inline-flex; align-items: center; gap: 18px; margin: 2px auto 14px; padding: 10px 26px 10px 22px;
   border: 1px solid var(--gold-deep); outline: 1px solid rgba(196, 154, 99, .4); outline-offset: 4px;
