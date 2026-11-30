@@ -290,7 +290,7 @@ textarea { resize: vertical; min-height: 88px; }
   border: none;
   text-decoration: none;
 }
-#rsvp-card .rsvp-form .btn-wide { width: auto; margin-top: 26px; margin-left: auto; margin-right: auto; }
+#rsvp-card .rsvp-form .btn-wide { display: block; width: auto; margin-top: 26px; margin-left: auto; margin-right: auto; }
 #rsvp-card .rsvp-form .btn-wide:hover,
 #rsvp-card .rsvp-continue:hover,
 .rsvp-float:hover { background: var(--burgundy-deep); }
