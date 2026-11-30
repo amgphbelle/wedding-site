@@ -253,6 +253,7 @@
       var venue = /^(ceremony|venue)$/i.test(sec.title) ? venueSection(sec) : null;
       if (venue) { detailsEl.appendChild(venue); return; }
       if (/^attire\s+guide$/i.test(sec.title) && items.length) { detailsEl.appendChild(attireSection(sec)); return; }
+      if (/^gifts$/i.test(sec.title) && items.length) { detailsEl.appendChild(giftsSection(sec)); return; }
       if (/^entourage$|\bnuptials$/i.test(sec.title) && items.length) { detailsEl.appendChild(entourageSection(sec)); return; }
       if (/^timeline$/i.test(sec.title) && items.length) { detailsEl.appendChild(timelineSection(sec)); return; }
       var isGallery = items.length > 0 && items.every(function (it) { return it.image && !it.text && !it.time && !it.address; });
@@ -416,6 +417,30 @@
       })));
     }
     return el('section', { class: 'attire' }, nodes);
+  }
+
+  // Gifts section: "A note on Gifts" heading, paragraphs, then two QR-code boxes side by side.
+  // The heading is split at the last space: everything before it is the eyebrow, the last word is the script title.
+  function giftsSection(sec) {
+    var first = sec.items[0] || {};
+    var headingParts = (first.heading || '').match(/^(.+)\s+(\S+)$/);
+    var eyebrow = headingParts ? headingParts[1].trim() : '';
+    var title = headingParts ? headingParts[2] : (sec.title || '');
+    var paragraphs = [];
+    var qrImages = [];
+    sec.items.forEach(function (it) {
+      if (it.text) paragraphs.push(it.text);
+      if (it.image) qrImages.push(it.image);
+    });
+    while (qrImages.length < 2) qrImages.push(null);   // always show two boxes
+    var nodes = [];
+    if (eyebrow) nodes.push(el('p', { class: 'gifts-eyebrow', text: eyebrow }));
+    if (title) nodes.push(el('h3', { class: 'gifts-title', text: title }));
+    paragraphs.forEach(function (p) { nodes.push(el('p', { class: 'gifts-text', text: p })); });
+    nodes.push(el('div', { class: 'gifts-qr' }, qrImages.map(function (img) {
+      return el('div', { class: 'gifts-box' }, img ? [photo(img, null, 'portrait')] : []);
+    })));
+    return el('section', { class: 'gifts' }, nodes);
   }
 
   // The Ceremony and Venue design: the place (the row with an address or map), rows with a time as
