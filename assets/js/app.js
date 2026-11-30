@@ -378,43 +378,42 @@
     });
     var nodes = [];
     if (intro) nodes.push(el('p', { class: 'attire-intro', text: intro.text }));
-    blocks.forEach(function (block) {
+    var sponsorBlocks = blocks.filter(function (b) { return b.heading === 'Sponsors'; });
+    var sideBlocks = blocks.filter(function (b) { return b.heading !== 'Sponsors'; });
+    sponsorBlocks.forEach(function (block) {
       nodes.push(el('h3', { class: 'attire-sub', text: block.heading }));
-      if (block.images.length) {
-        if (block.heading === 'Sponsors') {
-          nodes.push(el('div', { class: 'attire-grid' }, block.images.map(function (img) {
-            return el('div', { class: 'attire-group' }, [
-              photo(img.img, null, 'portrait'),
-              img.label ? el('h4', { class: 'attire-heading', text: img.label }) : null,
-              img.code ? el('div', { class: 'attire-code' }, img.code.split(/[;\n]/).map(function (line) {
-                var t = line.trim(); return t ? el('p', { text: t }) : null;
-              }).filter(Boolean)) : null
-            ]);
-          })));
-        } else {
-          nodes.push(el('div', { class: 'attire-grid' }, block.images.map(function (img) {
-            return el('div', { class: 'attire-group' }, [
+      nodes.push(el('div', { class: 'attire-grid' }, block.images.map(function (img) {
+        return el('div', { class: 'attire-group' }, [
+          photo(img.img, null, 'portrait'),
+          img.label ? el('h4', { class: 'attire-heading', text: img.label }) : null,
+          img.code ? el('div', { class: 'attire-code' }, img.code.split(/[;\n]/).map(function (line) {
+            var t = line.trim(); return t ? el('p', { text: t }) : null;
+          }).filter(Boolean)) : null
+        ]);
+      })));
+    });
+    if (sideBlocks.length) {
+      nodes.push(el('div', { class: 'attire-pair' }, sideBlocks.map(function (block) {
+        return el('div', { class: 'attire-column' }, [
+          el('h3', { class: 'attire-sub', text: block.heading }),
+          block.images.length ? el('div', { class: 'attire-image-row' }, block.images.map(function (img) {
+            return el('div', { class: 'attire-figure' }, [
               photo(img.img, null, 'portrait'),
               img.label ? el('h4', { class: 'attire-heading', text: img.label }) : null
             ]);
-          })));
-        }
-      }
-      if (block.texts.length) {
-        var codePs = [];
-        block.texts.forEach(function (t) {
-          t.split(/[;\n]/).forEach(function (line) {
-            var tt = line.trim(); if (tt) codePs.push(el('p', { text: tt }));
-          });
-        });
-        nodes.push(el('div', { class: 'attire-code' }, codePs));
-      }
-      if (block.swatches.length) {
-        nodes.push(el('div', { class: 'attire-swatches' }, block.swatches.map(function (s) {
-          return photo(s, null, 'portrait');
-        })));
-      }
-    });
+          })) : null,
+          block.texts.length ? el('div', { class: 'attire-code' }, block.texts.reduce(function (ps, t) {
+            t.split(/[;\n]/).forEach(function (line) {
+              var tt = line.trim(); if (tt) ps.push(el('p', { text: tt }));
+            });
+            return ps;
+          }, [])) : null,
+          block.swatches.length ? el('div', { class: 'attire-swatches' }, block.swatches.map(function (s) {
+            return photo(s, null, 'portrait');
+          })) : null
+        ]);
+      })));
+    }
     return el('section', { class: 'attire' }, nodes);
   }
 
