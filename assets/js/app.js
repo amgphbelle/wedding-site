@@ -222,14 +222,16 @@
   }
 
   /* ---------- pinned RSVP button while reading the details ---------- */
-  var floatBtn = document.getElementById('rsvp-float'), cardInView = true;
+  var floatBtn = document.getElementById('rsvp-float');
   function updateFloat() {
     var need = !!(state.data && !state.data.response && !state.data.closed);
-    floatBtn.hidden = !(need && !cardInView);
+    var nav = document.getElementById('section-nav');
+    var navHeight = nav && !nav.hidden ? nav.offsetHeight : 0;
+    var rsvpPassed = card.getBoundingClientRect().bottom <= navHeight + 2;   // only below the form, not on top
+    floatBtn.hidden = !(need && rsvpPassed);
   }
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(function (entries) { cardInView = entries[0].isIntersecting; updateFloat(); }, { threshold: 0.05 }).observe(card);
-  }
+  window.addEventListener('scroll', updateFloat, { passive: true });
+  window.addEventListener('resize', updateFloat);
   floatBtn.addEventListener('click', function (e) { e.preventDefault(); scrollToEl(card); });
 
   function renderError(message, title) {
@@ -287,11 +289,13 @@
     });
     detailsEl.hidden = false;
     renderNav(navTitles);
+    updateFloat();
   }
 
   var navScrollHandler = null;
   function clearNav() {
     if (!navEl) return;
+    lastRevealedNav = null;
     navEl.innerHTML = '';
     navEl.hidden = true;
     if (navScrollHandler) {
@@ -318,20 +322,29 @@
       if (active) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     });
-    revealActiveNav(current);
+    if (lastRevealedNav !== current) {
+      lastRevealedNav = current;
+      revealActiveNav(current);
+    }
   }
 
+  var lastRevealedNav = null;
   function revealActiveNav(link) {
     if (!navEl || !link) return;
     var max = navEl.scrollWidth - navEl.clientWidth;
     if (max <= 0) return;
     var target = link.offsetLeft + link.offsetWidth / 2 - navEl.clientWidth / 2;
-    navEl.scrollLeft = Math.max(0, Math.min(max, target));
+    target = Math.max(0, Math.min(max, target));
+    if (Math.abs(navEl.scrollLeft - target) < 1) return;
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (navEl.scrollTo) navEl.scrollTo({ left: target, behavior: reduce ? 'auto' : 'smooth' });
+    else navEl.scrollLeft = target;
   }
 
   function setupScrollSpy() {
     if (!navEl || navScrollHandler) return;
     navScrollHandler = function () { updateActiveNav(); };
+    lastRevealedNav = null;
     window.addEventListener('scroll', navScrollHandler, { passive: true });
     window.addEventListener('resize', navScrollHandler);
     updateActiveNav();
@@ -838,25 +851,14 @@
     sp.node.removeAttribute('aria-hidden');   // the seal is a real button
     sp.node.classList.add('sealed');
     sp.timers = [
-      setTimeout(placeMonogram, 650),         // faded out by now; it waits in its place on the page behind
       setTimeout(openEnvelope, ENVELOPE_WAIT)
     ];
   }
   function openEnvelope() {
     var sp = splash;
     if (!sp || sp.done || now() - sp.sealedAt < ENVELOPE_GUARD) return;
-    placeMonogram();
     if (redrawMonogram) redrawMonogram();   // it was covered partway, so it writes itself again on the page
     endSplash(false);   // the seal and the envelope fade together
-  }
-  function placeMonogram() {
-    var canvas = document.getElementById('monogram'), fallback = document.getElementById('monogram-fallback'), spot = fallback.parentNode;
-    if (canvas) {
-      if (canvas.parentNode !== spot) spot.insertBefore(canvas, fallback);
-      canvas.style.transition = canvas.style.transform = canvas.style.transformOrigin = '';
-      if (!canvas.hidden) fallback.hidden = true;
-    }
-    fallback.style.visibility = '';
   }
   // called once we know whether the code checked out (or that there's no code)
   function splashReady(verified) {
@@ -879,12 +881,8 @@
     sp.done = true;
     sp.timers.forEach(clearTimeout);
     document.removeEventListener('keydown', splashKey);
-    var canvas = document.getElementById('monogram'), fallback = document.getElementById('monogram-fallback');
-    var spot = fallback.parentNode;
-    var drawing = canvas && !canvas.hidden && canvas.parentNode !== spot;
     var dur = skipped ? 550 : 1000;
     function finish() {
-      placeMonogram();
       if (node.parentNode) node.parentNode.removeChild(node);
       document.documentElement.classList.remove('splash-on');
       document.body.classList.remove('no-scroll');
@@ -892,38 +890,37 @@
     }
     node.querySelector('.splash-bg').style.transitionDuration = Math.round(dur * 0.75) + 'ms';
     node.classList.add('leaving');
-    if (!drawing) { setTimeout(finish, dur * 0.75); return; }
-    whenFontsReady(function () {
-      var a = canvas.getBoundingClientRect(), b = fallback.getBoundingClientRect();
-      canvas.style.transformOrigin = '0 0';
-      canvas.style.transition = 'transform ' + dur + 'ms cubic-bezier(.6, 0, .3, 1)';
-      void canvas.offsetWidth;
-      canvas.style.transform = 'translate(' + (b.left - a.left) + 'px, ' + (b.top - a.top) + 'px) scale(' + (b.width / a.width) + ')';
-      setTimeout(finish, dur + 40);
-    });
+    setTimeout(finish, dur * 0.75);
   }
 
   /* ---------- monogram ---------- */
   var redrawMonogram = null;   // set once the drawing is ready (and motion is welcome)
   function startMonogram() {
-    var canvas = document.getElementById('monogram');
-    var fallback = document.getElementById('monogram-fallback');
-    if (!canvas || !window.MonogramPlayer || !window.MONOGRAM_DATA) return;
-    var spot = fallback.parentNode, mark = splash && splash.node.querySelector('.splash-mark');
-    if (mark) { mark.appendChild(canvas); fallback.style.visibility = 'hidden'; }   // keep its place so the glide knows where to land
+    if (!window.MonogramPlayer || !window.MONOGRAM_DATA) return;
+    var mark = splash && splash.node.querySelector('.splash-mark');
+    if (!mark) return;
+    var canvas = document.createElement('canvas');
+    canvas.id = 'monogram';
+    canvas.width = 720; canvas.height = 720; canvas.hidden = true; canvas.className = 'monogram';
+    canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', 'P and M monogram');
+    var ghost = mark.querySelector('.splash-ghost');
+    mark.appendChild(canvas);
+    if (ghost) ghost.style.visibility = 'hidden';
     var player = new MonogramPlayer(canvas, window.MONOGRAM_DATA);
     player.load().then(function () {
       canvas.hidden = false;
-      if (canvas.parentNode === spot) fallback.hidden = true; else canvas.parentNode.classList.add('drawing');
+      mark.classList.add('drawing');
       var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (reduce) player.showFinal();
       else {
         player.play();
         redrawMonogram = function () { player.play(-0.5); };   // blank for half a second while the envelope fades
       }
-      canvas.addEventListener('click', function () { if (!splash) player.play(); });
-    }).catch(function () {   // keep the static image
-      if (canvas.parentNode !== spot) { canvas.parentNode.classList.add('failed'); spot.insertBefore(canvas, fallback); }
+      canvas.addEventListener('click', function () { if (splash) player.play(); });
+    }).catch(function () {   // keep the static splash image
+      if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+      mark.classList.remove('drawing');
+      if (ghost) ghost.style.visibility = '';
     });
   }
 
