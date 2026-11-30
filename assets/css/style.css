@@ -164,7 +164,7 @@ main { padding: 0 16px 48px; }
 }
 .card::before { content: ''; position: absolute; inset: 7px; border: 1px solid rgba(196, 154, 99, .28); pointer-events: none; }
 #rsvp-card { max-width: 760px; margin-top: 56px; padding: 26px clamp(20px, 4vw, 40px); border-color: rgba(196, 154, 99, .4); }
-#rsvp-card .venue-title { margin: 0 0 14px; }
+#rsvp-card .section-title { margin: 0 0 14px; }
 #rsvp-card .lead { font-size: clamp(16px, 1.4vw, 18px); line-height: 1.5; }
 .fade-in { animation: fade .5s ease both; }
 @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -185,7 +185,7 @@ main { padding: 0 16px 48px; }
   border: 1px solid var(--gold-deep); outline: 1px solid rgba(196, 154, 99, .4); outline-offset: 4px;
   background: rgba(255, 255, 255, .72); color: var(--burgundy);
 }
-.seat-num { font-family: var(--serif); font-weight: 600; font-size: 64px; line-height: 1; padding-right: 18px; border-right: 1px solid var(--gold-line); }
+.seat-num { font-family: var(--serif); font-weight: 600; font-size: 64px; line-height: 1; padding-right: 18px; border-right: 1px solid var(--gold-line); align-self: center; vertical-align: middle; }
 .seat-text { text-align: left; font-size: 16px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; line-height: 1.45; }
 .seat-card-small { gap: 12px; padding: 6px 18px 6px 14px; margin: 4px auto 12px; outline-offset: 3px; }
 .seat-card-small .seat-num { font-size: 40px; padding-right: 12px; }
@@ -248,7 +248,7 @@ textarea { resize: vertical; min-height: 88px; }
 }
 .btn:hover { background: var(--burgundy-deep); }
 .btn:disabled { opacity: .6; cursor: progress; }
-.btn-wide { width: 100%; margin-top: 26px; padding: 15px; }
+.btn-wide { width: 100%; margin-top: 26px; padding: 12px 22px; }
 .btn-ghost { background: transparent; color: var(--burgundy); }
 .btn-ghost:hover { background: rgba(126, 16, 32, .07); }
 .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; }
