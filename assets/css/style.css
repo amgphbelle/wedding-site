@@ -380,6 +380,21 @@ textarea { resize: vertical; min-height: 88px; }
   clip-path: polygon(40% 0, 60% 0, 60% 27%, 100% 27%, 100% 38.5%, 60% 38.5%, 60% 100%, 40% 100%, 40% 38.5%, 0 38.5%, 0 27%, 40% 27%);
 }
 
+/* ---------- attire guide ---------- */
+.attire { margin: 72px calc((100% - min(1040px, 100vw - 64px)) / 2) 0; text-align: center; }
+.attire-intro { margin: 0 0 30px; font-family: 'Instrument Serif', var(--serif); font-style: italic; color: var(--burgundy); font-size: clamp(16px, 1.4vw, 18px); line-height: 1.5; max-width: 700px; margin-left: auto; margin-right: auto; }
+.attire-sub { margin: 0 0 30px; font-family: var(--script); font-weight: 400; font-size: clamp(40px, 6vw, 60px); line-height: 1.1; color: var(--coral); text-wrap: balance; }
+.attire-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 40px; max-width: 920px; margin: 0 auto; }
+.attire-group { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.attire-group .photo { width: min(250px, 100%); margin-bottom: 12px; }
+.attire-heading { margin: 0 0 10px; font-family: Quattrocento, var(--serif); font-weight: 400; font-size: clamp(16px, 1.3vw, 18px); letter-spacing: .12em; text-transform: uppercase; color: var(--burgundy); }
+.attire-code p { margin: 4px 0; font-family: Quattrocento, var(--serif); font-weight: 400; font-size: clamp(14px, 1.1vw, 16px); line-height: 1.4; color: var(--burgundy); text-transform: uppercase; letter-spacing: .04em; }
+
+@media (max-width: 760px) {
+  .attire-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .attire-group .photo { width: min(220px, 100%); }
+}
+
 /* ---------- photos ---------- */
 .photo { position: relative; margin: 0; background: linear-gradient(110deg, #EFE7E6 30%, #F8F2F1 50%, #EFE7E6 70%) 0 0 / 300% 100%; overflow: hidden; }
 .photo.is-loading { animation: shimmer 1.6s linear infinite; }
