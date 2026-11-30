@@ -124,9 +124,12 @@ html.splash-on .splash.sealed { cursor: default; animation: envelope-give-up .4s
 .names .name-2 { display: block; margin-top: -.08em; padding-left: .25em; }
 .invite-line {
   margin: 22px auto 0; max-width: 21em; color: #d43864; text-transform: uppercase; text-wrap: balance;
-  font-family: 'EB Garamond', var(--serif); font-weight: 400; font-size: clamp(17px, 1.7vw, 20px); letter-spacing: .1em; line-height: 1.35;
+  font-family: 'EB Garamond', var(--serif); font-weight: 400; font-size: clamp(15px, 1.5vw, 18px); letter-spacing: .1em; line-height: 1.35;
 }
-.join-line { margin: 14px 0 0; color: var(--coral); font-family: 'Instrument Serif', var(--serif); font-style: italic; font-weight: 400; font-size: clamp(17px, 1.7vw, 20px); line-height: 1.2; }
+
+@media (min-width: 761px) {
+  .invite-line { max-width: none; white-space: nowrap; }
+}
 .date {
   margin: 6px 0 0; color: var(--burgundy); text-transform: uppercase;
   font-family: 'Instrument Serif', var(--serif); font-weight: 400; font-size: clamp(26px, 3.4vw, 38px); letter-spacing: .01em; line-height: 1.1;
@@ -295,6 +298,11 @@ textarea { resize: vertical; min-height: 88px; }
   -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
 }
 .slideshow.dragging { cursor: grabbing; }
+.slideshow-hint { display: none; text-align: center; margin: 10px auto 24px; color: var(--muted); font-size: 14px; line-height: 1.4; letter-spacing: .04em; }
+#slideshow:not([hidden]) + .slideshow-hint { display: block; }
+.drag-finger { display: inline-block; margin-right: 6px; animation: drag-hint 1.2s ease-in-out infinite; }
+@keyframes drag-hint { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(10px); } }
+@media (prefers-reduced-motion: reduce) { .drag-finger { animation: none; } }
 .slideshow:focus-visible { outline-offset: -4px; }
 .slide { position: absolute; left: 50%; top: 0; will-change: transform; pointer-events: none; }
 .slide canvas { display: block; filter: drop-shadow(0 8px 12px rgba(80, 30, 30, .2)); }
@@ -383,9 +391,11 @@ textarea { resize: vertical; min-height: 88px; }
 /* ---------- entourage ---------- */
 .entourage { margin: 72px calc((100% - min(1040px, 100vw - 64px)) / 2) 0; text-align: center; }
 .ent-title { margin: 0; font-family: var(--script); font-weight: 400; font-size: clamp(50px, 7.4vw, 84px); line-height: 1.1; color: var(--burgundy); text-wrap: balance; }
-.ent-row { display: grid; gap: 24px 32px; align-items: center; margin: 34px auto 0; }
+.ent-row { display: grid; gap: 24px 32px; align-items: stretch; margin: 34px auto 0; }
 .ent-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 920px; }
 .ent-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 10px; }
+.ent-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ent-group { width: 100%; }
 .ent-group + .ent-group { margin-top: 14px; }
 .ent-group h4 { margin: 0 0 2px; font-family: 'Parisienne', 'Snell Roundhand', cursive; font-weight: 400; font-size: 34px; line-height: 1.2; color: var(--coral); -webkit-text-stroke: .5px var(--coral); }
 .ent-sub h4 { font-size: 42px; margin: 0; }
@@ -410,7 +420,7 @@ textarea { resize: vertical; min-height: 88px; }
 .attire-code p { margin: 4px 0; font-family: Quattrocento, var(--serif); font-weight: 400; font-size: clamp(14px, 1.1vw, 16px); line-height: 1.4; color: var(--burgundy); text-transform: uppercase; letter-spacing: .04em; }
 .attire-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; max-width: 1040px; margin: 0 auto 40px; text-align: center; }
 .attire-column { display: flex; flex-direction: column; align-items: center; }
-.attire-image-row { display: flex; gap: 16px; justify-content: center; margin-top: 16px; }
+.attire-image-row { display: flex; gap: 16px; justify-content: center; align-items: center; margin-top: 16px; }
 .attire-figure { display: flex; flex-direction: column; align-items: center; }
 .attire-figure .photo { width: min(170px, 100%); margin-bottom: 8px; background: none !important; aspect-ratio: auto !important; }
 .attire-figure .photo img { width: auto; height: clamp(180px, 28vw, 240px); object-fit: contain !important; opacity: 1 !important; border: none; }
