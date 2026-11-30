@@ -61,7 +61,7 @@
     }
     var form = el('form', { class: 'code-form', onsubmit: function (e) { e.preventDefault(); var c = input.value.trim(); if (c) load(c, true); } }, [
       el('label', { for: 'code', class: 'field-label', text: 'Invitation code' }),
-      el('div', { class: 'code-row' }, [input, el('button', { type: 'submit', class: 'btn', text: 'Continue' })])
+      el('div', { class: 'code-row' }, [input, el('button', { type: 'submit', class: 'btn rsvp-continue', text: 'Continue' })])
     ]);
     show([
       el('h2', { class: 'section-title', text: 'RSVP' }), ornament(),
@@ -74,7 +74,7 @@
   }
 
   function renderLoading() {
-    show([el('div', { class: 'loading', role: 'status' }, [el('span', { class: 'spinner', 'aria-hidden': 'true' }), el('span', { text: 'Finding your invitation…' })])]);
+    show([el('div', { class: 'loading', role: 'status' }, [el('span', { class: 'spinner', 'aria-hidden': 'true' }), el('span', { text: 'Retrieving details…' })])]);
   }
 
   function seatBadge(n) {
