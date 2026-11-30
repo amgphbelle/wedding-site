@@ -5,6 +5,7 @@
   var CODE_KEY = 'wedding-code';
   var card = document.getElementById('rsvp-card');
   var detailsEl = document.getElementById('details');
+  var navEl = document.getElementById('section-nav');
   var state = { code: '', data: null };
 
   /* ---------- tiny DOM helpers (all guest text goes in as text, never as HTML) ---------- */
@@ -243,12 +244,15 @@
   /* ---------- details (only for a valid code) ---------- */
   function renderDetails(details) {
     detailsEl.innerHTML = '';
+    clearNav();
     if (!details || !details.sections || !details.sections.length) { detailsEl.hidden = true; return; }
     detailsEl.appendChild(el('div', { class: 'details-head' }, [
       el('p', { class: 'eyebrow', text: 'For our guests' }),
       el('h2', { class: 'section-title', text: 'The Celebration' }), ornament()
     ]));
+    var navTitles = [];
     details.sections.forEach(function (sec) {
+      navTitles.push(sec.title);
       var items = sec.items;
       var venue = /^(ceremony|venue)$/i.test(sec.title) ? venueSection(sec) : null;
       if (venue) { detailsEl.appendChild(venue); return; }
@@ -283,6 +287,46 @@
       detailsEl.appendChild(block);
     });
     detailsEl.hidden = false;
+    renderNav(navTitles);
+  }
+
+  function clearNav() {
+    if (!navEl) return;
+    navEl.innerHTML = '';
+    navEl.hidden = true;
+  }
+
+  function slugify(t) {
+    return String(t || 'section').toLowerCase().trim()
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'section';
+  }
+
+  function renderNav(titles) {
+    if (!navEl) return;
+    navEl.innerHTML = '';
+    var rendered = [];
+    for (var i = 0; i < detailsEl.children.length; i++) {
+      if (detailsEl.children[i].tagName === 'SECTION') rendered.push(detailsEl.children[i]);
+    }
+    var links = [{ label: 'RSVP', target: 'rsvp-card' }];
+    rendered.forEach(function (section, i) {
+      var base = 'section-' + slugify(titles[i] || 'section-' + (i + 1));
+      var id = base, n = 2;
+      while (document.getElementById(id)) { id = base + '-' + n; n++; }
+      section.id = id;
+      section.classList.add('nav-target');
+      links.push({ label: titles[i] || 'Section ' + (i + 1), target: id });
+    });
+    links.forEach(function (link) {
+      var a = el('a', { class: 'nav-link', href: '#' + link.target, text: link.label });
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        var target = document.getElementById(link.target);
+        if (target) scrollToEl(target);
+      });
+      navEl.appendChild(a);
+    });
+    navEl.hidden = false;
   }
 
   function clock(t) { return t.replace(/^(\d):/, '0$1:').replace(/\s+/g, '').toUpperCase(); }   // 1:45 PM -> 01:45PM
