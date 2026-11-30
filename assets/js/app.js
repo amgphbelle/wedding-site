@@ -118,7 +118,7 @@
     var msg = el('textarea', { id: 'message', rows: '3', maxlength: '1000', placeholder: 'A note for ' + (coupleNames() || 'the couple') });
     msg.value = (prev && prev.message) || '';
     var status = el('p', { class: 'form-status', role: 'status', 'aria-live': 'polite' });
-    var submit = el('button', { type: 'submit', class: 'btn btn-wide', text: prev ? 'Update RSVP' : 'Send RSVP' });
+    var submit = el('button', { type: 'submit', class: 'btn btn-wide', text: prev ? 'Update RSVP' : 'Submit' });
     var form = el('form', { class: 'rsvp-form', novalidate: true, onsubmit: onSubmit }, rows.concat([
       el('div', { class: 'field' }, [el('label', { for: 'email', class: 'field-label' }, ['Email ', el('span', { class: 'optional', text: '(optional — we’ll email you a confirmation)' })]), email]),
       el('div', { class: 'field' }, [el('label', { for: 'message', class: 'field-label' }, ['Message ', el('span', { class: 'optional', text: '(optional)' })]), msg]),
@@ -141,7 +141,7 @@
       submit.disabled = true; submit.textContent = 'Sending…';
       API.rsvp({ code: inv.code, guests: guests, email: em, message: msg.value.trim() }).then(function (res) {
         if (!res.ok) {
-          submit.disabled = false; submit.textContent = prev ? 'Update RSVP' : 'Send RSVP';
+          submit.disabled = false; submit.textContent = prev ? 'Update RSVP' : 'Submit';
           if (res.error === 'closed') { state.data.closed = true; return renderSummaryOrClosed(); }
           return fail(errorText(res.error));
         }
@@ -152,15 +152,14 @@
         if (state.data.details) renderDetails(state.data.details);
         setTimeout(function () { scrollToEl(card); }, 60);
       }).catch(function () {
-        submit.disabled = false; submit.textContent = prev ? 'Update RSVP' : 'Send RSVP';
+        submit.disabled = false; submit.textContent = prev ? 'Update RSVP' : 'Submit';
         fail('We couldn’t send your RSVP. Please check your connection and try again.');
       });
     }
     function fail(t) { status.textContent = t; status.className = 'form-status alert'; return false; }
 
     show([
-      el('p', { class: 'eyebrow', text: prev ? 'Update your RSVP' : 'You are invited' }),
-      el('h2', { class: 'party', text: inv.party }), ornament(),
+      el('h2', { class: 'card-title', text: 'RSVP' }), ornament(),
       seatBadge(inv.guests.length),
       d.seatNote ? el('p', { class: 'seat-note', text: d.seatNote }) : null,
       el('p', { class: 'lead' }, ['Kindly reply for each guest by ', el('strong', { class: 'rsvp-deadline', text: currentDeadline() }), '. You’ll find all the details below.']),
@@ -315,7 +314,9 @@
       while (document.getElementById(id)) { id = base + '-' + n; n++; }
       section.id = id;
       section.classList.add('nav-target');
-      links.push({ label: titles[i] || 'Section ' + (i + 1), target: id });
+      var label = titles[i] || 'Section ' + (i + 1);
+      if (/^entourage$|\bnuptials$/i.test(label)) label = 'Entourage';
+      links.push({ label: label, target: id });
     });
     links.forEach(function (link) {
       var a = el('a', { class: 'nav-link', href: '#' + link.target, text: link.label });
