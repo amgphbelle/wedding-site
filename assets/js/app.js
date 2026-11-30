@@ -64,7 +64,7 @@
       el('div', { class: 'code-row' }, [input, el('button', { type: 'submit', class: 'btn', text: 'Continue' })])
     ]);
     show([
-      el('h2', { class: 'card-title', text: 'RSVP' }), ornament(),
+      el('h2', { class: 'section-title', text: 'RSVP' }), ornament(),
       el('p', { id: 'code-help', class: 'lead', text: 'Please open the personal link we sent you, or enter the invitation code from it.' }),
       badCode ? el('p', { class: 'alert', role: 'alert' }, ['We couldn’t find the code ', el('strong', { class: 'bad-code' + (shown.length > 12 ? ' long' : ''), text: shown }), '. Please check it against your invitation.'])
         : message ? el('p', { class: 'alert', role: 'alert', text: message }) : null,
