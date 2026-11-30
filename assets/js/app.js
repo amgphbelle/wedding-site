@@ -254,6 +254,7 @@
       if (venue) { detailsEl.appendChild(venue); return; }
       if (/^attire\s+guide$/i.test(sec.title) && items.length) { detailsEl.appendChild(attireSection(sec)); return; }
       if (/^gifts$/i.test(sec.title) && items.length) { detailsEl.appendChild(giftsSection(sec)); return; }
+      if (/^other\s+details$/i.test(sec.title) && items.length) { detailsEl.appendChild(otherDetailsSection(sec)); return; }
       if (/^entourage$|\bnuptials$/i.test(sec.title) && items.length) { detailsEl.appendChild(entourageSection(sec)); return; }
       if (/^timeline$/i.test(sec.title) && items.length) { detailsEl.appendChild(timelineSection(sec)); return; }
       var isGallery = items.length > 0 && items.every(function (it) { return it.image && !it.text && !it.time && !it.address; });
@@ -442,6 +443,19 @@
       })));
     }
     return el('section', { class: 'gifts' }, nodes);
+  }
+
+  // Other Details: a left-aligned script title, then one text-only row per note.
+  // Blank lines in a Sheet description are kept as paragraph spacing.
+  function otherDetailsSection(sec) {
+    var nodes = [el('h3', { class: 'other-details-title', text: sec.title })];
+    sec.items.forEach(function (it) {
+      nodes.push(el('div', { class: 'other-details-item' }, [
+        it.heading ? el('h4', { text: it.heading }) : null,
+        it.text ? multiline(it.text) : null
+      ]));
+    });
+    return el('section', { class: 'other-details' }, nodes);
   }
 
   // The Ceremony and Venue design: the place (the row with an address or map), rows with a time as
