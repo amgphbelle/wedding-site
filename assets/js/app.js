@@ -349,30 +349,72 @@
     return el('section', { class: 'entourage' }, [el('h3', { class: 'ent-title', text: sec.title })].concat(rows));
   }
 
-  // Attire Guide section: intro paragraph, then sponsor groups side by side.
-  // Each sponsor group: Drive-served illustration image on top, all-caps heading,
-  // then the gentlemen / ladies dress-code lines beneath it.
+  // Attire Guide section: intro paragraph, then named blocks (Sponsors / Entourage / Guests).
+  // Sponsors: each group gets image + all-caps label + its own dress-code lines beneath.
+  // Entourage: labelled images side by side, then collective dress-code text beneath all.
+  // Guests: unlabelled images side by side, then collective dress-code text, then colour swatches.
   function attireSection(sec) {
-    var intro = null, sponsors = null, groups = [];
+    var intro = null;
+    var blocks = [];
+    var currentBlock = null;
     sec.items.forEach(function (it) {
-      if (!it.heading && it.text && !it.image) intro = it;            // intro paragraph row
-      else if (it.heading === 'Sponsors' && !it.text && !it.image) sponsors = it;   // sub-title row
-      else groups.push(it);                                           // sponsor groups: image + heading + dress code
+      if (!it.heading && it.text && !it.image && !currentBlock) {
+        intro = it;                                                   // intro paragraph before any block
+      } else if ((it.heading === 'Sponsors' || it.heading === 'Entourage' || it.heading === 'Guests') && !it.text && !it.image) {
+        currentBlock = { heading: it.heading, images: [], texts: [], swatches: [], hasText: false };
+        blocks.push(currentBlock);                                    // sub-title row starts a block
+      } else if (it.heading && it.image && currentBlock) {
+        currentBlock.images.push({ img: it.image, label: it.heading, code: it.text || '' });   // labelled group image
+      } else if (!it.heading && it.text && !it.image && currentBlock) {
+        currentBlock.texts.push(it.text);                             // collective dress-code text
+        currentBlock.hasText = true;
+      } else if (it.image && !it.text && currentBlock) {
+        if (currentBlock.hasText) {
+          currentBlock.swatches.push(it.image);                       // colour swatch after the text
+        } else {
+          currentBlock.images.push({ img: it.image, label: null, code: '' });   // unlabelled image before the text (guests)
+        }
+      }
     });
     var nodes = [];
     if (intro) nodes.push(el('p', { class: 'attire-intro', text: intro.text }));
-    if (sponsors) nodes.push(el('h3', { class: 'attire-sub', text: sponsors.heading }));
-    if (groups.length) {
-      nodes.push(el('div', { class: 'attire-grid' }, groups.map(function (g) {
-        return el('div', { class: 'attire-group' }, [
-          g.image ? photo(g.image, null, 'portrait') : null,
-          g.heading ? el('h4', { class: 'attire-heading', text: g.heading }) : null,
-          g.text ? el('div', { class: 'attire-code' }, g.text.split('\n').map(function (line) {
-            return el('p', { text: line });
-          })) : null
-        ]);
-      })));
-    }
+    blocks.forEach(function (block) {
+      nodes.push(el('h3', { class: 'attire-sub', text: block.heading }));
+      if (block.images.length) {
+        if (block.heading === 'Sponsors') {
+          nodes.push(el('div', { class: 'attire-grid' }, block.images.map(function (img) {
+            return el('div', { class: 'attire-group' }, [
+              photo(img.img, null, 'portrait'),
+              img.label ? el('h4', { class: 'attire-heading', text: img.label }) : null,
+              img.code ? el('div', { class: 'attire-code' }, img.code.split(/[;\n]/).map(function (line) {
+                var t = line.trim(); return t ? el('p', { text: t }) : null;
+              }).filter(Boolean)) : null
+            ]);
+          })));
+        } else {
+          nodes.push(el('div', { class: 'attire-grid' }, block.images.map(function (img) {
+            return el('div', { class: 'attire-group' }, [
+              photo(img.img, null, 'portrait'),
+              img.label ? el('h4', { class: 'attire-heading', text: img.label }) : null
+            ]);
+          })));
+        }
+      }
+      if (block.texts.length) {
+        var codePs = [];
+        block.texts.forEach(function (t) {
+          t.split(/[;\n]/).forEach(function (line) {
+            var tt = line.trim(); if (tt) codePs.push(el('p', { text: tt }));
+          });
+        });
+        nodes.push(el('div', { class: 'attire-code' }, codePs));
+      }
+      if (block.swatches.length) {
+        nodes.push(el('div', { class: 'attire-swatches' }, block.swatches.map(function (s) {
+          return photo(s, null, 'portrait');
+        })));
+      }
+    });
     return el('section', { class: 'attire' }, nodes);
   }
 
