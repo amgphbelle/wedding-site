@@ -163,7 +163,7 @@
       el('h2', { class: 'party', text: inv.party }), ornament(),
       seatBadge(inv.guests.length),
       d.seatNote ? el('p', { class: 'seat-note', text: d.seatNote }) : null,
-      el('p', { class: 'lead', text: 'Kindly reply for each guest by ' + currentDeadline() + '. You’ll find all the details below.' }),
+      el('p', { class: 'lead' }, ['Kindly reply for each guest by ', el('strong', { class: 'rsvp-deadline', text: currentDeadline() }), '. You’ll find all the details below.']),
       form,
       el('p', { class: 'switch' }, [el('a', { href: '#', onclick: switchCode, text: 'Not you? Use a different code' })])
     ]);
