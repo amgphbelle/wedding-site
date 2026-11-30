@@ -631,8 +631,8 @@
     var amp = document.getElementById('amp'); if (amp) amp.hidden = !two;
     setText('date-text', c.dateText);
     setText('city-text', c.place);
-    setText('footer-text', [full, c.dateText].filter(Boolean).join(' · '));
-    document.title = [full, c.dateText].filter(Boolean).join(' · ');
+    setText('footer-text', [full, c.dateShort, c.place].filter(Boolean).join(' · '));
+    document.title = [full, c.dateShort, c.place].filter(Boolean).join(' · ');
     document.getElementById('hero').classList.remove('locked');
   }
   function slideshow(ids) {   // photo ids from Settings, or null to take it away
