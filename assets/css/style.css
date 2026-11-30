@@ -149,8 +149,8 @@ main { padding: 0 16px 48px; }
 .section-nav::-webkit-scrollbar { display: none; }
 .section-nav[hidden] { display: none; }
 .nav-link { display: inline-block; flex: 0 0 auto; margin: 0; padding: 10px 14px; border-radius: 999px; font-family: 'Copse', var(--serif); font-weight: 400; font-size: 13px; line-height: 1.2; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; white-space: nowrap; color: var(--burgundy); }
-.nav-link:hover, .nav-link:focus-visible { background: rgba(196, 154, 99, .18); }
-.nav-link.is-active { background: var(--burgundy); color: #FFF7F4; }
+.nav-link:hover { background: rgba(196, 154, 99, .18); }
+.nav-link.is-active, .nav-link.is-active:hover, .nav-link.is-active:focus-visible { background: var(--burgundy); color: #FFF7F4; }
 #rsvp-card, .nav-target { scroll-margin-top: 72px; }
 
 @media (max-width: 760px) {
@@ -300,8 +300,13 @@ textarea { resize: vertical; min-height: 88px; }
 .slideshow.dragging { cursor: grabbing; }
 .slideshow-hint { display: none; text-align: center; margin: 10px auto 24px; color: var(--muted); font-size: 14px; line-height: 1.4; letter-spacing: .04em; }
 #slideshow:not([hidden]) + .slideshow-hint { display: block; }
-.drag-finger { display: inline-block; margin-right: 6px; animation: drag-hint 1.2s ease-in-out infinite; }
-@keyframes drag-hint { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(10px); } }
+.drag-finger { display: inline-block; width: 1.5em; height: 1.5em; margin-right: 6px; vertical-align: middle; object-fit: contain; animation: drag-hint 1.4s ease-in-out infinite; }
+@keyframes drag-hint {
+  0% { transform: translateX(0) scale(1); }
+  20% { transform: translateX(2px) scale(.92); }
+  55% { transform: translateX(24px) scale(.92); }
+  100% { transform: translateX(0) scale(1); }
+}
 @media (prefers-reduced-motion: reduce) { .drag-finger { animation: none; } }
 .slideshow:focus-visible { outline-offset: -4px; }
 .slide { position: absolute; left: 50%; top: 0; will-change: transform; pointer-events: none; }
