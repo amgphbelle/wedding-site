@@ -383,13 +383,20 @@ textarea { resize: vertical; min-height: 88px; }
 /* ---------- attire guide ---------- */
 .attire { margin: 72px calc((100% - min(1040px, 100vw - 64px)) / 2) 0; text-align: center; }
 .attire-intro { margin: 0 0 30px; font-family: 'Instrument Serif', var(--serif); font-style: italic; color: var(--burgundy); font-size: clamp(16px, 1.4vw, 18px); line-height: 1.5; max-width: 700px; margin-left: auto; margin-right: auto; }
-.attire-sub { margin: 0 0 30px; font-family: var(--script); font-weight: 400; font-size: clamp(40px, 6vw, 60px); line-height: 1.1; color: var(--coral); text-wrap: balance; }
+.attire-sub { margin: 0 0 24px; font-family: var(--script); font-weight: 400; font-size: clamp(40px, 6vw, 60px); line-height: 1.1; color: var(--coral); text-wrap: balance; }
 .attire-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 40px; max-width: 920px; margin: 0 auto; }
 .attire-group { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .attire-group .photo { width: min(250px, 100%); margin-bottom: 12px; background: none !important; aspect-ratio: auto !important; }
 .attire-group .photo img { width: auto; height: clamp(220px, 34vw, 300px); object-fit: contain !important; opacity: 1 !important; }
 .attire-heading { margin: 0 0 10px; font-family: Quattrocento, var(--serif); font-weight: 400; font-size: clamp(16px, 1.3vw, 18px); letter-spacing: .12em; text-transform: uppercase; color: var(--burgundy); }
 .attire-code p { margin: 4px 0; font-family: Quattrocento, var(--serif); font-weight: 400; font-size: clamp(14px, 1.1vw, 16px); line-height: 1.4; color: var(--burgundy); text-transform: uppercase; letter-spacing: .04em; }
+.attire-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; max-width: 1040px; margin: 0 auto 40px; text-align: center; }
+.attire-column { display: flex; flex-direction: column; align-items: center; }
+.attire-image-row { display: flex; gap: 16px; justify-content: center; margin-top: 16px; }
+.attire-figure { display: flex; flex-direction: column; align-items: center; }
+.attire-figure .photo { width: min(170px, 100%); margin-bottom: 8px; background: none !important; aspect-ratio: auto !important; }
+.attire-figure .photo img { width: auto; height: clamp(180px, 28vw, 240px); object-fit: contain !important; opacity: 1 !important; border: none; }
+.attire-figure h4.attire-heading { margin: 4px 0 0; font-size: clamp(13px, 1.1vw, 14px); letter-spacing: .08em; }
 .attire-swatches { display: flex; gap: 16px; justify-content: center; margin-top: 18px; }
 .attire-swatches .photo { background: none !important; aspect-ratio: auto !important; width: clamp(120px, 20vw, 200px); margin: 0; }
 .attire-swatches .photo img { width: auto; height: clamp(60px, 8vw, 100px); object-fit: contain !important; opacity: 1 !important; border: 1px solid #d9c9c0; border-radius: 4px; background: #fff; }
@@ -397,6 +404,10 @@ textarea { resize: vertical; min-height: 88px; }
 @media (max-width: 760px) {
   .attire-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .attire-group .photo { width: min(220px, 100%); }
+  .attire-pair { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .attire-image-row { gap: 12px; }
+  .attire-figure .photo { width: min(140px, 100%); }
+  .attire-figure .photo img { height: clamp(150px, 30vw, 200px); }
   .attire-swatches { flex-direction: column; align-items: center; }
 }
 
