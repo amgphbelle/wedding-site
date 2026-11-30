@@ -386,7 +386,8 @@ textarea { resize: vertical; min-height: 88px; }
 .attire-sub { margin: 0 0 30px; font-family: var(--script); font-weight: 400; font-size: clamp(40px, 6vw, 60px); line-height: 1.1; color: var(--coral); text-wrap: balance; }
 .attire-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 40px; max-width: 920px; margin: 0 auto; }
 .attire-group { display: flex; flex-direction: column; align-items: center; text-align: center; }
-.attire-group .photo { width: min(250px, 100%); margin-bottom: 12px; }
+.attire-group .photo { width: min(250px, 100%); margin-bottom: 12px; background: none !important; aspect-ratio: auto !important; }
+.attire-group .photo img { object-fit: contain !important; opacity: 1 !important; }
 .attire-heading { margin: 0 0 10px; font-family: Quattrocento, var(--serif); font-weight: 400; font-size: clamp(16px, 1.3vw, 18px); letter-spacing: .12em; text-transform: uppercase; color: var(--burgundy); }
 .attire-code p { margin: 4px 0; font-family: Quattrocento, var(--serif); font-weight: 400; font-size: clamp(14px, 1.1vw, 16px); line-height: 1.4; color: var(--burgundy); text-transform: uppercase; letter-spacing: .04em; }
 
