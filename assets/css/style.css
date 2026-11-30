@@ -147,6 +147,7 @@ main { padding: 0 16px 48px; }
 .section-nav[hidden] { display: none; }
 .nav-link { display: inline-block; flex: 0 0 auto; margin: 0; padding: 10px 14px; border-radius: 999px; font-family: 'Copse', var(--serif); font-weight: 400; font-size: 13px; line-height: 1.2; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; white-space: nowrap; color: var(--burgundy); }
 .nav-link:hover, .nav-link:focus-visible { background: rgba(196, 154, 99, .18); }
+.nav-link.is-active { background: var(--burgundy); color: #FFF7F4; }
 #rsvp-card, .nav-target { scroll-margin-top: 72px; }
 
 @media (max-width: 760px) {
