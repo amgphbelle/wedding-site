@@ -45,16 +45,16 @@ a { color: var(--burgundy); }
 .hero { position: relative; overflow: hidden; padding: clamp(28px, 6vh, 72px) 20px 28px; }
 .hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; z-index: 0; }
 .hero-photo-mobile { display: none; }
-.hero.has-photo { height: 100vh; min-height: 100vh; height: 100dvh; min-height: 100dvh; aspect-ratio: auto; display: flex; align-items: center; justify-content: center; }
+.hero:not(.locked) { height: 100vh; min-height: 100vh; height: 100dvh; min-height: 100dvh; aspect-ratio: auto; display: flex; align-items: center; justify-content: center; }
 .hero.has-photo::before {
   content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: linear-gradient(to bottom, rgba(255, 248, 237, .25) 0%, rgba(255, 248, 237, .50) 50%, rgba(255, 248, 237, .20) 100%);
+  background: linear-gradient(90deg, rgba(255, 250, 247, .08) 0%, rgba(255, 250, 247, .28) 50%, rgba(255, 250, 247, .12) 100%);
 }
-.hero.has-photo .hero-inner { width: 100%; height: 100%; position: relative; z-index: 2; }
-.hero.has-photo .deadline { position: relative; z-index: 2; }
+.hero:not(.locked) .hero-inner { width: 100%; height: 100%; position: relative; z-index: 2; }
+.hero:not(.locked) .deadline { position: relative; z-index: 2; }
 
 @media (max-width: 760px) {
-  .hero.has-photo { height: 100vh; min-height: 100vh; height: 100dvh; min-height: 100dvh; aspect-ratio: auto; }
+  .hero:not(.locked) { height: 100vh; min-height: 100vh; height: 100dvh; min-height: 100dvh; aspect-ratio: auto; }
   .hero-photo-desktop { display: none; }
   .hero-photo-mobile { display: block; }
 }
