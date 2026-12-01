@@ -84,6 +84,7 @@ html.splash-on .hero .hero-text, html.splash-on .hero .deadline { animation: non
 
 /* ---------- monogram loading screen ---------- */
 .splash { display: none; }
+html.splash-on #hero { visibility: hidden; }
 html.splash-on .splash {
   display: block; position: fixed; inset: 0; z-index: 9999; cursor: pointer;
   animation: splash-give-up .4s 14s forwards;   /* never trap anyone if something goes wrong */
