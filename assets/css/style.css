@@ -87,7 +87,6 @@ html.splash-on .hero .hero-text, html.splash-on .hero .deadline { animation: non
 .splash { display: none; }
 html.splash-on .splash {
   display: block; position: fixed; inset: 0; z-index: 9999; cursor: pointer;
-  animation: splash-give-up .4s 14s forwards;   /* never trap anyone if something goes wrong */
 }
 .splash-bg { position: absolute; inset: 0; background: radial-gradient(120% 90% at 30% 20%, var(--pearl-hi), var(--pearl) 60%, #EDE4E4); transition: opacity .7s ease; }
 .splash-stage {
@@ -107,7 +106,7 @@ html.splash-on .splash {
 @keyframes splash-give-up { to { opacity: 0; visibility: hidden; } }
 
 /* ---------- sealed envelope (after the monogram, for a valid code) ---------- */
-html.splash-on .splash.sealed { cursor: default; animation: envelope-give-up .4s 14s forwards; }   /* same safety net, counted from here */
+html.splash-on .splash.sealed { cursor: default; }
 .splash.sealed .splash-mark { opacity: 0; transition: opacity .6s ease; }
 .envelope-stage {
   position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
