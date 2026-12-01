@@ -3,7 +3,7 @@
    private Drive (the "Slideshow photo" rows in Settings), only once a code checks out. */
 (function () {
   var MIN = 5;            // with fewer pictures, they repeat until there are at least this many
-  var SPEED = -0.25;      // pictures per second by themselves (negative: to the left)
+  var SPEED = -0.12;      // pictures per second by themselves (negative: to the left)
   var MAX_FLICK = 7;      // fastest spin, in pictures per second
   var BASE = 240, SIDE = 268;             // sizes below are for a picture 240 wide; SIDE: how big each one looks overall
   var CARD = { w: 228, h: 290, x: 14, y: 14, pw: 200, ph: 222 };   // white frame drawn around a plain photo

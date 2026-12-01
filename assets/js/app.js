@@ -306,7 +306,7 @@
     navToggleEl.setAttribute('aria-expanded', open ? 'true' : 'false');
     if (open) {
       var first = navMenuEl.querySelector('.nav-link');
-      if (first) first.focus();
+      if (first) first.focus({ preventScroll: true });
     }
   }
   if (navToggleEl) {
@@ -981,6 +981,12 @@
       sp.monogramReady = true;
       canvas.hidden = false;
       mark.classList.add('drawing');
+      var drawFrame = player.draw;
+      player.draw = function (t) {
+        drawFrame.call(player, t);
+        canvas.style.visibility = 'visible';
+        if (ghost) { ghost.style.visibility = 'hidden'; ghost.style.opacity = '0'; }
+      };
       redrawMonogram = function () { player.play(-0.5); };   // blank for half a second while the envelope fades
       canvas.addEventListener('click', function () { if (splash && !splash.sealing) playMonogram(); });
       playMonogram();   // page readiness does not cut a run short; onEnd checks it
@@ -1015,7 +1021,12 @@
     sp.monogramDone = true;   // at least one complete run has finished
     if (sp.sealing) return;
     if (sp.settled) leaveMonogram(sp.hurry || false);   // page ready: stop after this run
-    else if (!sp.noMonogram && !sp.done) playMonogram();   // not ready: animate again
+    else if (!sp.noMonogram && !sp.done) {
+      var canvas = document.getElementById('monogram'), ghost = sp.node.querySelector('.splash-ghost');
+      if (canvas) canvas.style.visibility = 'hidden';
+      if (ghost) { ghost.style.visibility = 'visible'; ghost.style.opacity = '1'; }
+      playMonogram();   // not ready: animate again
+    }
   }
 
   /* ---------- start ---------- */
