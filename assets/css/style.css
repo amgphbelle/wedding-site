@@ -45,10 +45,12 @@ a { color: var(--burgundy); }
 .hero { position: relative; overflow: hidden; padding: clamp(28px, 6vh, 72px) 20px 28px; }
 .hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; z-index: 0; }
 .hero-photo-mobile { display: none; }
-.hero.has-photo::before { content: ''; position: absolute; inset: 0; background: rgba(255, 255, 255, .35); pointer-events: none; }
-.hero.has-photo .hero-inner, .hero.has-photo .deadline { position: relative; z-index: 1; }
+.hero.has-photo { aspect-ratio: 8 / 5; display: flex; align-items: center; justify-content: center; }
+.hero.has-photo .hero-inner { width: 100%; position: relative; z-index: 1; }
+.hero.has-photo .deadline { position: relative; z-index: 1; }
 
 @media (max-width: 760px) {
+  .hero.has-photo { aspect-ratio: 4 / 5; }
   .hero-photo-desktop { display: none; }
   .hero-photo-mobile { display: block; }
 }
