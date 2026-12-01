@@ -154,7 +154,7 @@ main { padding: 0 16px 48px; }
 
 @media (max-width: 760px) {
   .section-nav { padding: 6px 12px; overflow: visible; }
-  .nav-toggle { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; padding: 9px 12px; background: var(--burgundy); color: #FFF7F4; border: 1px solid var(--burgundy); font-family: 'Copse', var(--serif); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+  .nav-toggle { display: inline-flex; align-items: center; gap: 8px; margin-left: 0; margin-right: auto; padding: 9px 12px; background: var(--burgundy); color: #FFF7F4; border: 1px solid var(--burgundy); font-family: 'Copse', var(--serif); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
   .section-nav-menu { display: none; position: absolute; left: 0; right: 0; top: 100%; z-index: 1; flex-direction: column; gap: 4px; max-height: 70vh; overflow-y: auto; padding: 10px 12px; background: rgba(245, 240, 240, .98); border-bottom: 1px solid rgba(196, 154, 99, .35); box-shadow: 0 12px 24px -18px rgba(126, 16, 32, .35); }
   .section-nav-menu.is-open { display: flex; }
   .section-nav-menu .nav-link { width: 100%; text-align: left; padding: 12px 11px; font-size: 12px; letter-spacing: .05em; }
@@ -363,9 +363,10 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
 
 /* ---------- ceremony ---------- */
 .venue {
-  display: grid; grid-template: 'info place' auto 'notes place' auto / minmax(0, 5fr) minmax(0, 7fr); column-gap: 32px;
+  display: grid; grid-template: 'title title' auto 'info place' auto 'notes place' auto / minmax(0, 5fr) minmax(0, 7fr); column-gap: 32px;
   margin: 56px calc((100% - min(1040px, 100vw - 64px)) / 2) 0;   /* wider than the other sections */
 }
+.venue > .venue-title { grid-area: title; text-align: left; }
 .venue-info { grid-area: info; text-align: center; align-self: end; }
 .venue-place { grid-area: place; align-self: center; text-align: center; }
 .venue-notes { grid-area: notes; text-align: center; }
@@ -395,7 +396,7 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
 .photo.is-missing + .venue-caption { display: none; }
 .venue-caption + .venue-map { margin-top: 12px; }
 /* two pictures: the small one under the address, lined up with the big one */
-.venue-two { grid-template: 'info place' 1fr 'small place' auto 'notes notes' auto / minmax(0, 37fr) minmax(0, 63fr); column-gap: 44px; }
+.venue-two { grid-template: 'title title' auto 'info place' 1fr 'small place' auto 'notes notes' auto / minmax(0, 37fr) minmax(0, 63fr); column-gap: 44px; }
 .venue-two .venue-info { align-self: start; }
 .venue-two .venue-place { align-self: end; }
 .venue-small { grid-area: small; text-align: center; margin-top: 26px; padding-bottom: 61px; }   /* 61px: the map button's height under the big picture */
@@ -556,8 +557,8 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
 
 /* ---------- phones ---------- */
 @media (max-width: 860px) {
-  .venue { grid-template: 'info' auto 'place' auto 'notes' auto / minmax(0, 1fr); margin-left: 0; margin-right: 0; }
-  .venue-two { grid-template: 'info' auto 'small' auto 'place' auto 'notes' auto / minmax(0, 1fr); }
+  .venue { grid-template: 'title' auto 'info' auto 'place' auto 'notes' auto / minmax(0, 1fr); margin-left: 0; margin-right: 0; }
+  .venue-two { grid-template: 'title' auto 'info' auto 'small' auto 'place' auto 'notes' auto / minmax(0, 1fr); }
   .venue-small { margin-top: 24px; padding-bottom: 0; }
   .venue-place { margin-top: 24px; }
   .photo-venue { border-radius: 24px; } .photo-venue::after { inset: 11px; border-width: 2px; border-radius: 17px; }
