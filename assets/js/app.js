@@ -258,7 +258,7 @@
     details.sections.forEach(function (sec) {
       navTitles.push(sec.title);
       var items = sec.items;
-      var venue = /^(ceremony|venue)$/i.test(sec.title) ? venueSection(sec) : null;
+      var venue = /^(ceremony|venue|reception)$/i.test(sec.title) ? venueSection(sec) : null;
       if (venue) { detailsEl.appendChild(venue); return; }
       if (/^attire\s+guide$/i.test(sec.title) && items.length) { detailsEl.appendChild(attireSection(sec)); return; }
       if (/^gifts$/i.test(sec.title) && items.length) { detailsEl.appendChild(giftsSection(sec)); return; }
@@ -409,6 +409,7 @@
       section.id = id;
       section.classList.add('nav-target');
       var label = titles[i] || 'Section ' + (i + 1);
+      if (/^venue$/i.test(label)) label = 'Reception';
       if (/^entourage$|\bnuptials$/i.test(label)) label = 'Entourage';
       links.push({ label: label, target: id });
     });
@@ -648,8 +649,8 @@
       schedule.appendChild(el('dd', { text: [it.heading, it.text].filter(Boolean).join(' – ') }));
     });
     return el('section', { class: 'venue' + (small ? ' venue-two' : '') }, [
+      el('h3', { class: 'venue-title', text: /^venue$/i.test(sec.title) ? 'Reception' : sec.title }),
       el('div', { class: 'venue-info' }, [
-        el('h3', { class: 'venue-title', text: sec.title }),
         place.heading ? el('p', { class: 'venue-name', text: place.heading }) : null,
         place.address ? el('p', { class: 'venue-address', text: place.address }) : null,
         place.text ? el('div', { class: 'venue-text' }, [multiline(place.text)]) : null,
