@@ -464,12 +464,12 @@
   var ENTOURAGE = [
     [['parents of the groom'], ['parents of the bride']],
     [['principal sponsors']],
+    [['best man'], ['matron of honor'], ['maid of honor']],
+    [['groomsmen'], ['bridesmaids']],
     [['secondary sponsors']],
     [['candle'], ['veil'], ['cord']],
     [['ring bearer'], ['coin bearer']],
-    [['bible bearer'], ['flower girl']],
-    [['best man'], ['matron of honor', 'maid of honor']],
-    [['groomsmen'], ['bridesmaids']]
+    [['bible bearer'], ['flower girl']]
   ];
   function entourageSection(sec) {
     var left = sec.items.slice();
@@ -481,7 +481,7 @@
     function group(it) {
       var names = it.text.split(/[\n;]+/).map(function (n) { return n.trim(); }).filter(Boolean);
       return el('div', { class: 'ent-group' + (names.length ? '' : ' ent-sub') }, [
-        it.heading ? el('h4', { text: it.heading }) : null,
+        it.heading && !/^secondary sponsors$/i.test(it.heading) ? el('h4', { text: it.heading }) : null,
         names.length ? el('ul', {}, names.map(function (n) {
           if (!/^[†✝]/.test(n)) return el('li', { text: n });
           return el('li', {}, [el('span', { class: 'ent-late' }, [   // the cross hangs to the left, so the name stays centered
