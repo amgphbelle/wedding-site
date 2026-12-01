@@ -6,6 +6,8 @@
   var card = document.getElementById('rsvp-card');
   var detailsEl = document.getElementById('details');
   var navEl = document.getElementById('section-nav');
+  var navMenuEl = document.getElementById('section-nav-menu');
+  var navToggleEl = document.getElementById('nav-toggle');
   var state = { code: '', data: null };
 
   /* ---------- tiny DOM helpers (all guest text goes in as text, never as HTML) ---------- */
@@ -293,6 +295,32 @@
     updateFloat();
   }
 
+  function closeNavMenu() {
+    if (navMenuEl) navMenuEl.classList.remove('is-open');
+    if (navToggleEl) navToggleEl.setAttribute('aria-expanded', 'false');
+  }
+  function toggleNavMenu() {
+    if (!navMenuEl || !navToggleEl) return;
+    var open = navMenuEl.classList.toggle('is-open');
+    navToggleEl.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) {
+      var first = navMenuEl.querySelector('.nav-link');
+      if (first) first.focus();
+    }
+  }
+  if (navToggleEl) {
+    navToggleEl.addEventListener('click', function (e) { e.stopPropagation(); toggleNavMenu(); });
+    document.addEventListener('click', function (e) {
+      if (navMenuEl && navMenuEl.classList.contains('is-open') && navEl && !navEl.contains(e.target)) closeNavMenu();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && navMenuEl && navMenuEl.classList.contains('is-open')) {
+        closeNavMenu();
+        navToggleEl.focus();
+      }
+    });
+  }
+
   var navScrollHandler = null;
   var lastRevealedNav = null;
   var navClickTarget = null, navClickTimer = null;
@@ -301,7 +329,9 @@
     lastRevealedNav = null;
     navClickTarget = null;
     if (navClickTimer) { clearTimeout(navClickTimer); navClickTimer = null; }
-    navEl.innerHTML = '';
+    if (navMenuEl) navMenuEl.innerHTML = '';
+    if (navToggleEl) navToggleEl.hidden = true;
+    closeNavMenu();
     navEl.hidden = true;
     if (navScrollHandler) {
       window.removeEventListener('scroll', navScrollHandler);
@@ -364,8 +394,9 @@
   }
 
   function renderNav(titles) {
-    if (!navEl) return;
-    navEl.innerHTML = '';
+    if (!navEl || !navMenuEl) return;
+    navMenuEl.innerHTML = '';
+    closeNavMenu();
     var rendered = [];
     for (var i = 0; i < detailsEl.children.length; i++) {
       if (detailsEl.children[i].tagName === 'SECTION') rendered.push(detailsEl.children[i]);
@@ -391,9 +422,11 @@
         navClickTimer = setTimeout(function () { navClickTarget = null; navClickTimer = null; updateActiveNav(); }, 1000);
         updateActiveNav();
         if (target) scrollToEl(target);
+        closeNavMenu();
       });
-      navEl.appendChild(a);
+      navMenuEl.appendChild(a);
     });
+    if (navToggleEl) navToggleEl.hidden = false;
     navEl.hidden = false;
     setupScrollSpy();
   }
