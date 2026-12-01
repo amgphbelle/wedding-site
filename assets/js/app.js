@@ -468,8 +468,8 @@
     [['groomsmen'], ['bridesmaids']],
     [['secondary sponsors']],
     [['candle'], ['veil'], ['cord']],
-    [['ring bearer'], ['coin bearer']],
-    [['bible bearer'], ['flower girl']]
+    [['ring bearer'], ['bible bearer']],
+    [['coin bearer'], ['flower girl']]
   ];
   function entourageSection(sec) {
     var left = sec.items.slice();
@@ -659,15 +659,15 @@
       ]),
       small ? el('div', { class: 'venue-small' }, [picture(small), caption(small)]) : null,
       big || mapHref ? el('div', { class: 'venue-place' }, [
-        picture(big), caption(big),
-        mapHref ? el('a', { class: 'venue-map', href: mapHref, target: '_blank', rel: 'noopener', text: 'View Map' }) : null
+        picture(big), caption(big)
       ]) : null,
       notes.length ? el('div', { class: 'venue-notes' }, notes.map(function (it) {
         return el('div', {}, [
           it.heading ? el('h4', { class: 'venue-note-title', text: it.heading }) : null,
           it.text ? el('div', { class: 'venue-text' }, [multiline(it.text)]) : null
         ]);
-      })) : null
+      })) : null,
+      mapHref ? el('div', { class: 'venue-map-row' }, [el('a', { class: 'venue-map', href: mapHref, target: '_blank', rel: 'noopener', text: 'View Map' })]) : null
     ]);
   }
 
