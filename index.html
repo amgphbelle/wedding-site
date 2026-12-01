@@ -23,9 +23,10 @@
     // Show the monogram loading screen once per visit (add ?splash=1 to see it again).
     (function () {
       try {
-        var force = /[?&]splash=1/.test(location.search);
+        var force = /[?&]splash=1(?:&|$)/.test(location.search);
+        var skip = /[?&]splash=0(?:&|$)/.test(location.search);
         var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (force || !calm) document.documentElement.classList.add('splash-on');
+        if (!skip && (force || !calm)) document.documentElement.classList.add('splash-on');
       } catch (e) {}
     })();
   </script>
