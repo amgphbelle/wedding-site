@@ -379,12 +379,12 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
   margin: 56px calc((100% - min(1040px, 100vw - 64px)) / 2) 0;   /* wider than the other sections */
 }
 .venue > .venue-title { grid-area: title; text-align: left; }
-.venue-info { grid-area: info; text-align: center; align-self: end; }
-.venue-place { grid-area: place; align-self: center; text-align: center; }
+.venue-info { grid-area: info; text-align: center; align-self: start; }
+.venue-place { grid-area: place; align-self: start; text-align: center; }
 .venue-notes { grid-area: notes; text-align: center; }
 .venue-title { margin: 0; font-family: var(--script); font-weight: 400; font-size: clamp(72px, 8vw, 92px); line-height: 1.1; color: var(--burgundy); }
 .venue-name {
-  margin: 14px auto 0; max-width: 13em; color: var(--coral); text-transform: uppercase; text-wrap: balance;
+  margin: 0 auto; max-width: 13em; color: var(--coral); text-transform: uppercase; text-wrap: balance;
   font-family: 'Copse', var(--serif); font-size: 25px; letter-spacing: .1em; line-height: 1.08;
 }
 .venue-address { margin: 10px 0 0; color: var(--burgundy); text-transform: uppercase; font-family: 'Copse', var(--serif); font-size: 18px; letter-spacing: .08em; line-height: 1.25; text-wrap: balance; }
