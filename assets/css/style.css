@@ -67,7 +67,7 @@ a { color: var(--burgundy); }
   display: grid; grid-template-columns: 1fr; align-items: center; gap: clamp(24px, 4vw, 56px);
 }
 .hero-text { text-align: center; justify-self: center; }
-.hero.has-photo .hero-text { position: relative; top: -24px; }
+.hero.has-photo .hero-text { position: relative; top: -90px; }
 .hero-rule { width: 1.5px; align-self: stretch; min-height: 320px; background: var(--burgundy); }
 .hero-mark { justify-self: start; }
 .monogram { display: block; width: clamp(240px, 32vw, 380px); height: auto; aspect-ratio: 1; cursor: pointer; }
