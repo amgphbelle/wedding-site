@@ -794,20 +794,24 @@
   function heroPhoto(hero) {
     if (!heroEl) return;
     heroEl.classList.remove('has-photo');
-    heroEl.style.removeProperty('--hero-desktop');
-    heroEl.style.removeProperty('--hero-mobile');
+    heroEl.querySelectorAll('.hero-photo').forEach(function (img) { img.remove(); });
     if (!hero) return;
     var desktop = hero.desktop || hero.mobile, mobile = hero.mobile || hero.desktop;
-    function load(id, prop) {
+    function load(id, className) {
       if (!id) return;
       queuePhoto(id, function (url) {
         if (!url || !heroEl) return;
-        heroEl.style.setProperty(prop, 'url("' + url + '")');
+        var img = heroEl.querySelector('.' + className);
+        if (!img) {
+          img = el('img', { class: 'hero-photo ' + className, alt: '', 'aria-hidden': 'true' });
+          heroEl.insertBefore(img, heroEl.firstChild);
+        }
+        img.src = url;
         heroEl.classList.add('has-photo');
       });
     }
-    load(desktop, '--hero-desktop');
-    load(mobile, '--hero-mobile');
+    load(desktop, 'hero-photo-desktop');
+    load(mobile, 'hero-photo-mobile');
   }
   function showCouple(c) {
     var names = (c && c.names) || [];
