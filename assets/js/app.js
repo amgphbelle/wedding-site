@@ -4,6 +4,7 @@
   var API = window.WeddingAPI;
   var CODE_KEY = 'wedding-code';
   var card = document.getElementById('rsvp-card');
+  var heroEl = document.getElementById('hero');
   var detailsEl = document.getElementById('details');
   var navEl = document.getElementById('section-nav');
   var navMenuEl = document.getElementById('section-nav-menu');
@@ -745,6 +746,7 @@
       state.data = res;
       state.code = res.invite.code;
       showCouple(res.couple);
+      heroPhoto(res.hero);
       splashReady(true);
       remember(state.code);
       if (!/[?&]preview=1/.test(location.search) && API.visit) API.visit(state.code);   // background; previews from the dashboard aren't counted
@@ -789,6 +791,24 @@
   /* ---------- names, date and place (only once a code checks out) ---------- */
   var DEFAULT_TITLE = document.title;
   function setText(id, t) { var n = document.getElementById(id); if (n) n.textContent = t || ''; }
+  function heroPhoto(hero) {
+    if (!heroEl) return;
+    heroEl.classList.remove('has-photo');
+    heroEl.style.removeProperty('--hero-desktop');
+    heroEl.style.removeProperty('--hero-mobile');
+    if (!hero) return;
+    var desktop = hero.desktop || hero.mobile, mobile = hero.mobile || hero.desktop;
+    function load(id, prop) {
+      if (!id) return;
+      queuePhoto(id, function (url) {
+        if (!url || !heroEl) return;
+        heroEl.style.setProperty(prop, 'url("' + url + '")');
+        heroEl.classList.add('has-photo');
+      });
+    }
+    load(desktop, '--hero-desktop');
+    load(mobile, '--hero-mobile');
+  }
   function showCouple(c) {
     var names = (c && c.names) || [];
     if (!names.length) { hideCouple(); return; }   // nothing set in the Sheet yet
@@ -820,6 +840,7 @@
     return c ? (c.full || (c.names || []).join(' & ')) : '';
   }
   function hideCouple() {
+    heroPhoto(null);
     ['name-1', 'name-2', 'date-text', 'city-text', 'footer-text']
       .forEach(function (id) { setText(id, ''); });
     document.getElementById('hero').classList.add('locked');
