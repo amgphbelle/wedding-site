@@ -672,7 +672,7 @@
   }
 
   /* ---------- private photos: fetched through the script after the text is on screen ---------- */
-  var photoCache = {}, photoQueue = [], photoBusy = 0;
+  var photoCache = {}, photoQueue = [], photoBusy = 0, photoMaxBusy = 4;
   function photo(id, caption, shape) {
     var fig = el('figure', { class: 'photo photo-' + shape + ' is-loading' });
     var btn = el('button', { type: 'button', class: 'photo-btn', 'aria-label': 'View photo' + (caption ? ': ' + caption : '') });
@@ -699,7 +699,7 @@
     photoQueue.push({ id: id, key: key, cb: cb }); pump();
   }
   function pump() {
-    while (photoBusy < 2 && photoQueue.length) {
+    while (photoBusy < photoMaxBusy && photoQueue.length) {
       var job = photoQueue.shift(); photoBusy++;
       (function (job) {
         var code = state.code;
@@ -793,12 +793,17 @@
   /* ---------- names, date and place (only once a code checks out) ---------- */
   var DEFAULT_TITLE = document.title;
   function setText(id, t) { var n = document.getElementById(id); if (n) n.textContent = t || ''; }
+  var currentHero = null;
+  var heroMedia = window.matchMedia ? window.matchMedia('(max-width: 760px)') : null;
   function heroPhoto(hero) {
+    currentHero = hero || null;
     if (!heroEl) return Promise.resolve(false);
     heroEl.classList.remove('has-photo');
     heroEl.querySelectorAll('.hero-photo').forEach(function (img) { img.remove(); });
     if (!hero) return Promise.resolve(false);
-    var desktop = hero.desktop || hero.mobile, mobile = hero.mobile || hero.desktop;
+    var mobile = !!(heroMedia && heroMedia.matches);
+    var id = mobile ? (hero.mobile || hero.desktop) : (hero.desktop || hero.mobile);
+    var className = mobile ? 'hero-photo-mobile' : 'hero-photo-desktop';
     function load(id, className) {
       if (!id) return Promise.resolve(false);
       return new Promise(function (resolve) {
@@ -816,7 +821,12 @@
         });
       });
     }
-    return Promise.all([load(desktop, 'hero-photo-desktop'), load(mobile, 'hero-photo-mobile')]).then(function () { return true; });
+    return Promise.all([load(id, className)]).then(function () { return true; });
+  }
+  if (heroMedia) {
+    var onHeroMediaChange = function () { if (currentHero) heroPhoto(currentHero); };
+    if (heroMedia.addEventListener) heroMedia.addEventListener('change', onHeroMediaChange);
+    else if (heroMedia.addListener) heroMedia.addListener(onHeroMediaChange);
   }
   function showCouple(c) {
     var names = (c && c.names) || [];
