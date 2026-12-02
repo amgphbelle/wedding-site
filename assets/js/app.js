@@ -615,7 +615,7 @@
     var section = document.getElementById('polaroid-rsvp');
     if (!section) return;
     section.hidden = false;
-    var fig = photo(polaroidId, null, 'portrait');
+    var fig = photo(polaroidId, null, 'portrait', true);
     var wrapper = section.querySelector('.polaroid-wrapper');
     if (wrapper && fig) wrapper.appendChild(fig);
   }
@@ -686,7 +686,7 @@
 
   /* ---------- private photos: fetched through the script after the text is on screen ---------- */
   var photoCache = {}, photoQueue = [], photoBusy = 0, photoMaxBusy = 4;
-  function photo(id, caption, shape) {
+  function photo(id, caption, shape, immediate) {
     var fig = el('figure', { class: 'photo photo-' + shape + ' is-loading' });
     var btn = el('button', { type: 'button', class: 'photo-btn', 'aria-label': 'View photo' + (caption ? ': ' + caption : '') });
     fig.appendChild(btn);
@@ -698,10 +698,11 @@
       btn.appendChild(img);
       btn.onclick = function () { openLightbox(url, caption); };
     }); };
-    if ('IntersectionObserver' in window) {
+    if (immediate || !('IntersectionObserver' in window)) start();
+    else if ('IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (ents) { if (ents[0].isIntersecting) { io.disconnect(); start(); } }, { rootMargin: '400px' });
       io.observe(fig);
-    } else start();
+    }
     return fig;
   }
   function queuePhoto(id, cb) {
