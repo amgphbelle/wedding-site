@@ -68,7 +68,7 @@
       el('button', { type: 'submit', class: 'btn rsvp-continue', text: 'Submit' })
     ]);
     show([
-      el('h2', { class: 'section-title', text: 'RSVP' }), ornament(),
+      el('h2', { class: 'section-title', text: 'Rsvp' }), ornament(),
       el('p', { id: 'code-help', class: 'lead', text: 'Please open the personal link we sent you, or enter the invitation code from it.' }),
       badCode ? el('p', { class: 'alert', role: 'alert' }, ['We couldn’t find the code ', el('strong', { class: 'bad-code' + (shown.length > 12 ? ' long' : ''), text: shown }), '. Please check it against your invitation.'])
         : message ? el('p', { class: 'alert', role: 'alert', text: message }) : null,
@@ -163,7 +163,7 @@
     function fail(t) { status.textContent = t; status.className = 'form-status alert'; return false; }
 
     show([
-      el('h2', { class: 'section-title', text: 'RSVP' }),
+      el('h2', { class: 'section-title', text: 'Rsvp' }),
       seatBadge(inv.guests.length),
       d.seatNote ? el('p', { class: 'seat-note', text: d.seatNote }) : null,
       el('p', { class: 'lead rsvp-note' }, ['Kindly reply for each guest by ', el('strong', { class: 'rsvp-deadline', text: currentDeadline() }), '. Please see the event details below.']),
