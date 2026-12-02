@@ -615,9 +615,13 @@
     var section = document.getElementById('polaroid-rsvp');
     if (!section) return;
     section.hidden = false;
-    var fig = photo(polaroidId, null, 'portrait', true);
-    var wrapper = section.querySelector('.polaroid-wrapper');
-    if (wrapper && fig) wrapper.appendChild(fig);
+    var img = document.getElementById('polaroid-img');
+    if (!img) return;
+    queuePhoto(polaroidId, function (url) {
+      if (!url || !img) return;
+      img.src = url;
+      img.style.display = 'block';
+    });
   }
 
   // Reminders: four squarish public-repo images, short label underneath each.
