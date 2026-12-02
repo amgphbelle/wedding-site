@@ -324,7 +324,15 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
 #rsvp-card .rsvp-continue:hover,
 .rsvp-float:hover { background: var(--burgundy-deep); }
 .rsvp-float { display: inline-flex; align-items: center; justify-content: center; border-radius: 999px !important; }
-.rsvp-float::after { content: ' ↗'; }
+.rsvp-float::after {
+  content: '';
+  flex: 0 0 auto;
+  width: 1em; height: 1em;
+  margin-left: .45em;
+  background-color: currentColor;   /* takes the button's text colour */
+  -webkit-mask: url('../icons/arrow-up-right.svg') center / contain no-repeat;
+  mask: url('../icons/arrow-up-right.svg') center / contain no-repeat;
+}
 @keyframes rise { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
 
 /* summary */
