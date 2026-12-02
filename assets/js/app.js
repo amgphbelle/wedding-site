@@ -583,8 +583,10 @@
       if (it.image) qrImages.push(it.image);
     });
     var nodes = [];
-    if (eyebrow) nodes.push(el('p', { class: 'gifts-eyebrow', text: eyebrow }));
-    if (title) nodes.push(el('h3', { class: 'gifts-title', text: title }));
+    var header = [];
+    if (eyebrow) header.push(el('p', { class: 'gifts-eyebrow', text: eyebrow }));
+    if (title) header.push(el('h3', { class: 'gifts-title', text: title }));
+    if (header.length) nodes.push(el('div', { class: 'gifts-header' }, header));
     paragraphs.forEach(function (p) { nodes.push(el('p', { class: 'gifts-text', text: p })); });
     if (qrImages.length) {
       nodes.push(el('div', { class: 'gifts-qr' }, qrImages.map(function (img) {
