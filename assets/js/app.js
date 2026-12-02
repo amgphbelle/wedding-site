@@ -865,7 +865,7 @@
         footerEl.appendChild(el('span', { class: 'footer-date-place', text: datePlace }));
       }
     }
-    document.title = [full, c.dateShort, c.place].filter(Boolean).join(' · ');
+    document.title = full || DEFAULT_TITLE;   // names only, no date or place
     document.getElementById('hero').classList.remove('locked');
   }
   function slideshow(ids) {   // photo ids from Settings, or null to take it away
