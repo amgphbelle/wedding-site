@@ -416,7 +416,7 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
 }
 @font-face {
   font-family: 'CampanaScript';
-  src: url('../font/CampanaScript.otf') format('opentype');
+  src: url('../fonts/CampanaScript.otf') format('opentype');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
