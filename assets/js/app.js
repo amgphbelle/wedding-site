@@ -265,7 +265,7 @@
       if (/^gifts$/i.test(sec.title) && items.length) { detailsEl.appendChild(giftsSection(sec)); return; }
       if (/^other\s+details$/i.test(sec.title) && items.length) { detailsEl.appendChild(otherDetailsSection(sec)); return; }
       if (/^reminders$/i.test(sec.title) && items.length) { detailsEl.appendChild(remindersSection(sec)); return; }
-      if (/^entourage$|\bnuptials$/i.test(sec.title) && items.length) { detailsEl.appendChild(entourageSection(sec)); return; }
+      if (/^entourage$|\bnuptials$/i.test(sec.title) && items.length) { var entSel = entourageSection(sec); detailsEl.appendChild(entSel); addFitTitle(entSel.querySelector('.ent-title')); return; }
       if (/^timeline$/i.test(sec.title) && items.length) { detailsEl.appendChild(timelineSection(sec)); return; }
       var isGallery = items.length > 0 && items.every(function (it) { return it.image && !it.text && !it.time && !it.address; });
       var isTimeline = !isGallery && items.length > 1 && items.every(function (it) { return it.time && !it.text && !it.address && !it.image; });
@@ -501,6 +501,37 @@
     var title = String(sec.title || '').replace(/\s*nuptials\s*$/i, '').trim() || sec.title;
     return el('section', { class: 'entourage' }, [el('h3', { class: 'ent-title', text: title })].concat(rows));
   }
+
+  /* ---------- one-line section titles: shrink the font until the text fits its column ---------- */
+  var fitTitles = [], fitTimer = null;
+  function fitTitle(el) {
+    if (!el || !el.isConnected) return;
+    var avail = el.clientWidth;
+    if (!avail) return;
+    el.style.fontSize = '100px';                       // measure at a fixed size, then scale
+    var range = document.createRange();
+    range.selectNodeContents(el);
+    var width = range.getBoundingClientRect().width;
+    if (!width) { el.style.fontSize = ''; el.style.visibility = ''; return; }
+    var size = Math.min(140, Math.max(22, Math.floor(avail * 100 / width)));
+    el.style.fontSize = size + 'px';
+    el.style.visibility = '';
+  }
+  function fitAllTitles() {
+    fitTitles = fitTitles.filter(function (el) { return el && el.isConnected; });
+    fitTitles.forEach(fitTitle);
+  }
+  function addFitTitle(el) {
+    if (!el) return;
+    el.style.visibility = 'hidden';                    // hidden until the size is worked out, so it never flashes
+    fitTitles.push(el);
+    fitTitle(el);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAllTitles);   // re-fit once the webfont arrives
+  }
+  window.addEventListener('resize', function () {
+    if (fitTimer) clearTimeout(fitTimer);
+    fitTimer = setTimeout(fitAllTitles, 120);
+  });
 
   // Attire Guide section: intro paragraph, then named blocks (Sponsors / Entourage / Guests).
   // Sponsors: each group gets image + all-caps label + its own dress-code lines beneath.
