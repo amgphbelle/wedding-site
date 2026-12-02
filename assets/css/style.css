@@ -475,7 +475,7 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
 
 /* ---------- entourage ---------- */
 .entourage { margin: 72px calc((100% - min(1040px, 100vw - 64px)) / 2) 0; text-align: center; }
-.ent-title { margin: 0; font-family: 'Maratre', var(--script); font-weight: 400; font-size: clamp(80px, 11vw, 140px); line-height: 1.1; color: var(--burgundy); text-wrap: balance; }
+.ent-title { margin: 0; font-family: 'Maratre', var(--script); font-weight: 400; font-size: clamp(80px, 11vw, 140px); line-height: 1.1; color: var(--burgundy); white-space: nowrap; }
 .ent-row { display: grid; gap: 24px 32px; align-items: stretch; margin: 34px auto 0; }
 .ent-row:has(.ent-group.ent-sub) { margin-bottom: 24px; }
 .ent-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 920px; }
