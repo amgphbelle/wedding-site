@@ -609,6 +609,15 @@
     return el('section', { class: 'other-details' }, nodes);
   }
 
+  // Polaroid RSVP card: Drive-served illustration from Settings row "Polaroid pic", public ribbon image.
+  function renderPolaroidRSVP(polaroidId) {
+    if (!polaroidId) return;
+    var section = document.getElementById('polaroid-rsvp');
+    if (!section) return;
+    section.hidden = false;
+    photo(polaroidId, null, 'portrait');
+  }
+
   // Reminders: four squarish public-repo images, short label underneath each.
   var REMINDER_IMAGES = [
     'assets/img/reminders-be-on-time.png',
@@ -757,6 +766,7 @@
         renderSummaryOrClosed();
         slideshow(res.slideshow || []);
         renderDetails(res.details || null);
+        if (res.couple && res.couple.polaroidPic) renderPolaroidRSVP(res.couple.polaroidPic);
       });
     }).catch(function () { splashReady(false); renderError(); });
   }
