@@ -597,8 +597,8 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
 .no-scroll { overflow: hidden; }
 
 /* ---------- polaroid RSVP ---------- */
-.polaroid-rsvp { margin: 56px calc((100% - min(1040px, 100vw - 64px)) / 2) 0; text-align: center; }
-.polaroid-title { margin: 0 0 24px; font-family: 'Maratre', var(--script); font-weight: 400; font-size: clamp(48px, 6vw, 72px); line-height: 1.1; color: var(--burgundy); text-wrap: balance; }
+.polaroid-rsvp { margin: 56px calc((100% - min(1040px, 100vw - 64px)) / 2) 0; text-align: center; --polaroid-tilt: -6deg; }
+.polaroid-title { margin: 0 0 24px; font-family: 'Maratre', var(--script); font-weight: 400; font-size: clamp(48px, 6vw, 72px); line-height: 1.1; color: var(--burgundy); text-wrap: balance; transform: rotate(var(--polaroid-tilt)); transform-origin: 50% 100%; }
 .polaroid-wrapper { position: relative; display: inline-block; }
 .polaroid-img { display: block; width: clamp(280px, 38vw, 460px); height: auto; pointer-events: none; }
 .polaroid-ribbon { position: absolute; bottom: -28px; right: -24px; width: clamp(90px, 14vw, 170px); height: auto; pointer-events: none; }
