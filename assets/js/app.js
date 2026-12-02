@@ -909,7 +909,8 @@
   }
   // the monogram is done and the page is ready: the envelope if the code checked out, otherwise the page
   function leaveMonogram(skipped) {
-    if (!splash || splash.done || splash.sealing || !splash.settled || !splash.monogramDone) return;
+    if (!splash || splash.done || splash.sealing || !splash.settled) return;
+    if (!splash.noMonogram && splash.monogramRuns < 1) return;   // first full animation always completes
     if (!splash.verified) { endSplash(skipped); return; }
     var sp = splash, decided = false;
     function go(ready) {
@@ -944,7 +945,7 @@
     sp.settled = true;
     sp.verified = verified;
     if (sp.monogramRuns < 2) sp.node.classList.remove('slow');
-    if (sp.noMonogram || sp.monogramDone) leaveMonogram(sp.hurry || false);
+    leaveMonogram(sp.hurry || false);
   }
   function whenFontsReady(fn) {
     var called = false;
