@@ -414,7 +414,14 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
   font-style: normal;
   font-display: swap;
 }
-.venue-note-title { margin: 26px 0 0; font-family: 'Rindeya', 'Parisienne', 'Snell Roundhand', cursive; font-weight: 400; font-size: 24px; line-height: 1.2; color: var(--coral); -webkit-text-stroke: .5px var(--coral); }
+@font-face {
+  font-family: 'CampanaScript';
+  src: url('../font/CampanaScript.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.venue-note-title { margin: 26px 0 0; font-family: 'CampanaScript', 'Parisienne', 'Snell Roundhand', cursive; font-weight: 400; font-size: 24px; line-height: 1.2; color: var(--coral); -webkit-text-stroke: .5px var(--coral); }
 .venue-text { margin: 4px auto 0; max-width: 400px; color: var(--burgundy); font-family: 'Instrument Serif', var(--serif); font-style: italic; font-weight: 400; font-size: 22px; line-height: 1.5; text-wrap: balance; }
 .venue-text p { margin: 0; }
 .photo-venue { aspect-ratio: 16 / 9; width: 100%; border-radius: 30px; }
