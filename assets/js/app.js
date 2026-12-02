@@ -497,7 +497,9 @@
       if (found.length) rows.push(row(found));
     });
     left.forEach(function (it) { rows.push(row([[it]])); });
-    return el('section', { class: 'entourage' }, [el('h3', { class: 'ent-title', text: sec.title })].concat(rows));
+    // The big title drops the trailing "Nuptials" ("Hipolito - Galon Nuptials" → "Hipolito - Galon").
+    var title = String(sec.title || '').replace(/\s*nuptials\s*$/i, '').trim() || sec.title;
+    return el('section', { class: 'entourage' }, [el('h3', { class: 'ent-title', text: title })].concat(rows));
   }
 
   // Attire Guide section: intro paragraph, then named blocks (Sponsors / Entourage / Guests).
