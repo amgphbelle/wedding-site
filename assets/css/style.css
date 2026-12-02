@@ -136,7 +136,7 @@ html.splash-on .splash.sealed { cursor: default; }
   font-display: swap;
 }
 .names { margin: 0; font-family: 'Maratre', var(--script); font-weight: 400; color: var(--burgundy); line-height: .95; }
-.names .name { font-size: clamp(72px, 10vw, 124px); }
+.names .name { font-size: clamp(84px, 11vw, 140px); }
 .names .amp { display: inline-block; margin-left: .06em; vertical-align: middle; }
 .names .amp img { display: block; width: clamp(56px, 8vw, 108px); height: auto; }
 .names .name-2 { display: block; margin-top: -.08em; padding-left: .25em; }
