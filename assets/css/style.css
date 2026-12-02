@@ -108,7 +108,6 @@ html.splash-on .splash.sealed { cursor: default; }
   position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
   padding: 24px; visibility: hidden; opacity: 0; transition: opacity .8s ease .35s;
 }
-.envelope-invited { margin: 0 0 18px; color: var(--burgundy); font-family: var(--script); font-size: clamp(36px, 8vw, 56px); line-height: 1.1; }
 .splash.sealed .envelope-stage { visibility: visible; opacity: 1; }
 .envelope {
   position: relative; width: min(86vw, 560px, 90vh); aspect-ratio: 688 / 453; cursor: pointer;
@@ -601,7 +600,7 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
 .polaroid-rsvp { margin: 56px calc((100% - min(1040px, 100vw - 64px)) / 2) 0; text-align: center; }
 .polaroid-title { margin: 0 0 24px; font-family: 'Maratre', var(--script); font-weight: 400; font-size: clamp(48px, 6vw, 72px); line-height: 1.1; color: var(--burgundy); text-wrap: balance; }
 .polaroid-wrapper { position: relative; display: inline-block; }
-.polaroid-img { width: clamp(280px, 38vw, 460px); height: auto; aspect-ratio: 4 / 5; object-fit: cover; border: 10px solid #fff; box-shadow: 0 10px 24px -10px rgba(126, 16, 32, .45); pointer-events: none; }
+.polaroid-img { display: block; width: clamp(280px, 38vw, 460px); height: auto; pointer-events: none; }
 .polaroid-ribbon { position: absolute; bottom: -28px; right: -24px; width: clamp(90px, 14vw, 170px); height: auto; pointer-events: none; }
 
 @media (max-width: 760px) {
