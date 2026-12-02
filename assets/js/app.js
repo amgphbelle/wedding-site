@@ -692,6 +692,7 @@
     return fig;
   }
   function queuePhoto(id, cb) {
+    if (/^(assets\/|\.\.?\/|https?:\/\/|data:)/i.test(String(id || ''))) return cb(id);   // public repo / static image
     var key = 'wedding-photo:' + id;
     if (photoCache[id]) return cb(photoCache[id]);
     try { var saved = localStorage.getItem(key); if (saved) { photoCache[id] = saved; return cb(saved); } } catch (e) {}
