@@ -598,15 +598,15 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
 
 /* ---------- polaroid RSVP ---------- */
 .polaroid-rsvp { margin: 56px calc((100% - min(1040px, 100vw - 64px)) / 2) 0; text-align: center; --polaroid-tilt: -6deg; }
-.polaroid-title { margin: 0; font-family: 'Maratre', var(--script); font-weight: 400; font-size: clamp(64px, 9vw, 108px); line-height: .95; color: var(--burgundy); text-wrap: balance; transform: rotate(var(--polaroid-tilt)); transform-origin: 50% 100%; }
+.polaroid-title { position: relative; z-index: 2; margin: 0 0 -.1em; font-family: 'Maratre', var(--script); font-weight: 400; font-size: clamp(64px, 9vw, 108px); line-height: .95; color: var(--burgundy); text-wrap: balance; transform: rotate(var(--polaroid-tilt)); transform-origin: 50% 100%; }
 .polaroid-wrapper { position: relative; display: inline-block; }
 .polaroid-img { display: block; width: clamp(280px, 38vw, 460px); height: auto; pointer-events: none; filter: drop-shadow(0 8px 12px rgba(80, 30, 30, .2)); }
-.polaroid-ribbon { position: absolute; bottom: -28px; right: -24px; height: 25%; width: auto; pointer-events: none; }
+.polaroid-ribbon { position: absolute; bottom: -28px; right: -24px; height: 50%; width: auto; pointer-events: none; }
 
 @media (max-width: 760px) {
   .polaroid-rsvp { margin-top: 44px; }
   .polaroid-img { width: clamp(240px, 70vw, 340px); }
-  .polaroid-ribbon { bottom: -20px; right: -16px; }
+  .polaroid-ribbon { right: -24px; }
 }
 
 /* ---------- footer ---------- */
