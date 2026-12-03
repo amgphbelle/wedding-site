@@ -10,7 +10,7 @@
   var LAND_CARD = { w: 290, h: 228, x: 14, y: 14, pw: 262, ph: 200 };   // the same frame, on its side, for a landscape photo
   var TILT = [-5, 7, -8, 6, -4];          // plain photos lean a little, alternating
   var CUT_TILT = [-2.5, 3.5, -4, 3, -2];  // cut-outs already lean in their own artwork, so only a nudge
-  var STEP = 1.24;                        // gap between pictures, as a share of their width
+  var STEP = 1.06;                        // air between neighbours, as a share of the widest leaning picture
   var box = document.getElementById('slideshow'), items = [];
   var ids = [], pics = {}, turn = 0;      // pics[id]: undefined (loading), null (couldn't load) or the picture
   var pos = 0, v = 0, goal = null, size = { w: 0, step: 1, rise: 0, floor: 0 };
@@ -101,17 +101,21 @@
   function layout() {
     var full = box.clientWidth, n = items.length;
     if (!full || !n) return;
-    // A phone sizes the pictures so a landscape one is 90% of the screen width; a desktop grows them 10%.
+    // A phone sizes the pictures so a landscape one is 90% of the screen width; a desktop grows them 20%.
     var vw = document.documentElement.clientWidth || full;
     var narrow = vw < 760;
-    var w = narrow ? Math.min((0.9 * vw) * BASE / LAND_CARD.w, 348) : Math.min(236, full * 0.52);
-    var k = w / BASE, tallest = 0;
-    size.w = w; size.step = w * STEP; size.rise = w * (narrow ? 0.42 : 0.55);
+    var w = narrow ? Math.min((0.9 * vw) * BASE / LAND_CARD.w, 348) : Math.min(258, full * 0.52);
+    var k = w / BASE, tallest = 0, widest = 0;
+    size.w = w; size.rise = w * (narrow ? 0.42 : 0.55);
+    var level = Math.cos(8 * Math.PI / 180), lean = Math.sin(8 * Math.PI / 180);
     items.forEach(function (it) {
       it.canvas.style.width = it.w * k + 'px'; it.canvas.style.height = it.h * k + 'px';
       it.dx = -it.w * k / 2; it.dh = it.h * k;
       tallest = Math.max(tallest, it.dh);
+      widest = Math.max(widest, it.w * k * level + it.dh * lean);   // how wide a leaning picture really is
     });
+    // Spacing is measured from the widest leaning picture, so two landscape ones can never touch.
+    size.step = Math.max(widest, w * 0.7) * STEP;
     tallest = Math.max(tallest, 320 * k);   // steady height while pictures come in
     var tiltPad = Math.round(w * 0.1);      // room for the corners of the leaning pictures
     var reach = climb(Math.min(2.3, (full / 2 + w / 2) / size.step));   // how high the pictures at the edges get
