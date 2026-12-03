@@ -630,7 +630,11 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
 html.modal-open, html.modal-open body { overflow: hidden; }
 @keyframes modal-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .modal-panel { animation: none; } }
-@media (max-width: 760px) { .modal { padding: 0; align-items: flex-end; } .modal-panel { width: 100%; max-height: 92dvh; border-radius: 18px 18px 0 0; } }
+@media (max-width: 760px) {
+  /* a floating card, not a sheet flush to the screen edges: a gap on every side, a little extra at the bottom for the home bar */
+  .modal { padding: 14px 14px calc(22px + env(safe-area-inset-bottom, 0px)); align-items: flex-end; }
+  .modal-panel { width: 100%; max-height: 88dvh; border-radius: 18px; }
+}
 
 /* ---------- footer ---------- */
 .footer { text-align: center; padding: 24px 16px 96px; color: var(--muted); font-family: 'Quattrocento', var(--serif); font-size: 15px; letter-spacing: .2em; }
