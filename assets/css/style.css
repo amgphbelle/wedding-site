@@ -160,8 +160,6 @@ html.splash-on .splash.sealed { cursor: default; }
 }
 
 @media (orientation: landscape) {
-  .hero.has-photo .hero-inner { grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); gap: 0; }
-  .hero.has-photo .hero-text { grid-column: 2; }
   .hero.has-photo .names .name { font-size: clamp(52.8px, min(14.3vw, 24.2svh), 198px); }
   .hero.has-photo .names .amp img { width: clamp(28px, min(7vw, 11svh), 100px); }
   .hero.has-photo .invite-line { margin-top: clamp(6px, 1svh, 12px); max-width: 24em; white-space: normal; }
