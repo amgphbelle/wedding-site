@@ -168,7 +168,10 @@ html.splash-on .splash.sealed { cursor: default; }
 }
 
 @media (max-width: 760px), (orientation: landscape) {
-  .hero:not(.locked).has-photo { padding-top: 10vh; padding-top: 10dvh; padding-bottom: 0; }
+  .hero:not(.locked).has-photo {
+    align-items: flex-start;
+    padding-top: 10vh; padding-top: 10dvh; padding-bottom: 0;
+  }
   .hero.has-photo .hero-inner {
     height: 50vh; height: 50dvh;
     grid-template-rows: minmax(0, 1fr);
