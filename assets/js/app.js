@@ -231,6 +231,9 @@
     function fail(t) { status.textContent = t; status.className = 'form-status alert'; return false; }
 
     show.intoModal = true;   // the form lives in the modal, opened by RSVP NOW
+    // With no answer on file the card still holds "Retrieving details…" — clear it, so the :empty rule hides it.
+    // (When they already answered, the card holds their summary and must stay, or closing the modal would leave them nothing.)
+    if (!d.response) card.innerHTML = '';
     show([
       el('h2', { class: 'section-title', text: 'RSVP' }),
       seatBadge(inv.guests.length),
