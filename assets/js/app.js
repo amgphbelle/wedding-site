@@ -9,6 +9,10 @@
   var navEl = document.getElementById('section-nav');
   var navMenuEl = document.getElementById('section-nav-menu');
   var navToggleEl = document.getElementById('nav-toggle');
+  var modalEl = document.getElementById('rsvp-modal');
+  var modalPanelEl = modalEl ? modalEl.querySelector('.modal-panel') : null;
+  var modalBodyEl = document.getElementById('rsvp-modal-body');
+  var modalCloseEl = document.getElementById('rsvp-modal-close');
   var state = { code: '', data: null };
 
   /* ---------- tiny DOM helpers (all guest text goes in as text, never as HTML) ---------- */
@@ -24,11 +28,74 @@
     return n;
   }
   function show(nodes) {
-    if (!show.keepCompact) card.classList.remove('compact');
-    card.innerHTML = '';
-    nodes.forEach(function (n) { if (n) card.appendChild(n); });
-    card.classList.remove('fade-in'); void card.offsetWidth; card.classList.add('fade-in');
+    var target = (show.intoModal && modalBodyEl) ? modalBodyEl : card;
+    if (!show.keepCompact) target.classList.remove('compact');
+    target.innerHTML = '';
+    nodes.forEach(function (n) { if (n) target.appendChild(n); });
+    target.classList.remove('fade-in'); void target.offsetWidth; target.classList.add('fade-in');
   }
+  /* ---------- the RSVP modal ---------- */
+  var modalReturnFocus = null, modalInertEls = [];
+  // Everything outside the modal is made inert while it's open: not tabbable, not clickable, not readable by a screen reader.
+  function setPageInert(on) {
+    if (!modalEl || !document.body) return;
+    if (on) {
+      modalInertEls = [];
+      var kids = document.body.children;
+      for (var i = 0; i < kids.length; i++) {
+        var k = kids[i];
+        if (k === modalEl || k.tagName === 'SCRIPT') continue;
+        if (!k.hasAttribute('inert')) { k.setAttribute('inert', ''); modalInertEls.push(k); }
+      }
+    } else {
+      modalInertEls.forEach(function (k) { k.removeAttribute('inert'); });
+      modalInertEls = [];
+    }
+  }
+  function modalFocusables() {
+    if (!modalPanelEl) return [];
+    var list = modalPanelEl.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])');
+    return Array.prototype.filter.call(list, function (n) { return n.offsetParent !== null || n === document.activeElement; });
+  }
+  function openModal() {
+    if (!modalEl || !modalBodyEl || !modalBodyEl.firstChild) return;
+    modalReturnFocus = document.activeElement;
+    modalEl.hidden = false;
+    document.documentElement.classList.add('modal-open');
+    setPageInert(true);
+    if (modalPanelEl) modalPanelEl.focus();
+  }
+  function closeModal() {
+    if (!modalEl || modalEl.hidden) return;
+    modalEl.hidden = true;
+    document.documentElement.classList.remove('modal-open');
+    setPageInert(false);
+    if (modalReturnFocus && modalReturnFocus.focus) modalReturnFocus.focus();
+    modalReturnFocus = null;
+  }
+  if (modalEl) {
+    modalEl.addEventListener('click', function (e) {
+      if (e.target === modalEl || (e.target.classList && e.target.classList.contains('modal-backdrop'))) closeModal();
+    });
+    if (modalCloseEl) modalCloseEl.addEventListener('click', closeModal);
+    document.addEventListener('keydown', function (e) {
+      if (!modalEl || modalEl.hidden) return;
+      if (e.key === 'Escape' || e.key === 'Esc') { closeModal(); return; }
+      if (e.key !== 'Tab') return;
+      var f = modalFocusables();
+      if (!f.length) { e.preventDefault(); if (modalPanelEl) modalPanelEl.focus(); return; }
+      var first = f[0], last = f[f.length - 1], inside = modalPanelEl.contains(document.activeElement);
+      if (e.shiftKey && (!inside || document.activeElement === first)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (!inside || document.activeElement === last)) { e.preventDefault(); first.focus(); }
+    });
+    // Anything that tries to focus something behind the modal gets pulled back inside.
+    document.addEventListener('focusin', function (e) {
+      if (modalEl.hidden || !modalPanelEl || modalPanelEl.contains(e.target)) return;
+      var f = modalFocusables();
+      (f.length ? f[0] : modalPanelEl).focus();
+    });
+  }
+
   function ornament() {
     return el('div', { class: 'ornament', 'aria-hidden': 'true' }, [el('span'), el('i', { text: '✦' }), el('span')]);
   }
@@ -101,7 +168,7 @@
     return answers;
   }
 
-  function renderForm() {
+  function renderForm(openNow) {
     var d = state.data, inv = d.invite, prev = d.response, answers = matchAnswers(inv, prev);
     var rows = inv.guests.map(function (g, i) {
       var a = answers[i] || {}, group = 'g' + i;
@@ -146,12 +213,13 @@
       API.rsvp({ code: inv.code, guests: guests, email: em, message: msg.value.trim() }).then(function (res) {
         if (!res.ok) {
           submit.disabled = false; submit.textContent = prev ? 'Update RSVP' : 'Submit';
-          if (res.error === 'closed') { state.data.closed = true; return renderSummaryOrClosed(); }
+          if (res.error === 'closed') { state.data.closed = true; closeModal(); return renderSummaryOrClosed(); }
           return fail(errorText(res.error));
         }
         state.data.response = res.response;
         state.data.details = res.details || null;
         if (res.deadlineText) setDeadline(res.deadlineText);
+        closeModal();
         renderSummary({ justSent: true, emailSent: res.emailSent });
         if (state.data.details) renderDetails(state.data.details);
         setTimeout(function () { scrollToEl(card); }, 60);
@@ -162,6 +230,7 @@
     }
     function fail(t) { status.textContent = t; status.className = 'form-status alert'; return false; }
 
+    show.intoModal = true;   // the form lives in the modal, opened by RSVP NOW
     show([
       el('h2', { class: 'section-title', text: 'RSVP' }),
       seatBadge(inv.guests.length),
@@ -170,6 +239,8 @@
       form,
       el('p', { class: 'switch' }, [el('a', { href: '#', onclick: switchCode, text: 'Not you? Use a different code' })])
     ]);
+    show.intoModal = false;
+    if (openNow) openModal();
   }
 
   function renderSummary(opts) {
@@ -203,7 +274,7 @@
       ? el('p', { class: 'small muted', text: 'RSVPs are now closed. If something has changed, please contact us directly.' })
       : el('p', { class: 'small muted' }, [
           'You can change your response until ' + currentDeadline() + '. ',
-          el('button', { type: 'button', class: 'link-btn', text: 'Change my response', onclick: renderForm })
+          el('button', { type: 'button', class: 'link-btn', text: 'Change my response', onclick: function () { renderForm(true); } })
         ]));
     nodes.push(el('p', { class: 'switch' }, [el('a', { href: '#', onclick: switchCode, text: 'Not you? Use a different code' })]));
     show.keepCompact = true; card.classList.add('compact');
@@ -225,18 +296,15 @@
     updateFloat();
   }
 
-  /* ---------- pinned RSVP button while reading the details ---------- */
+  /* ---------- pinned RSVP button: opens the RSVP modal ---------- */
   var floatBtn = document.getElementById('rsvp-float');
   function updateFloat() {
     var need = !!(state.data && !state.data.response && !state.data.closed);
-    var nav = document.getElementById('section-nav');
-    var navHeight = nav && !nav.hidden ? nav.offsetHeight : 0;
-    var rsvpPassed = card.getBoundingClientRect().bottom <= navHeight + 2;   // only below the form, not on top
-    floatBtn.hidden = !(need && rsvpPassed);
+    floatBtn.hidden = !need;   // the form is in a modal now, so the button is the only way in
   }
   window.addEventListener('scroll', updateFloat, { passive: true });
   window.addEventListener('resize', updateFloat);
-  floatBtn.addEventListener('click', function (e) { e.preventDefault(); scrollToEl(card); });
+  floatBtn.addEventListener('click', function (e) { e.preventDefault(); openModal(); });
 
   function renderError(message, title) {
     show([
@@ -402,7 +470,7 @@
     for (var i = 0; i < detailsEl.children.length; i++) {
       if (detailsEl.children[i].tagName === 'SECTION') rendered.push(detailsEl.children[i]);
     }
-    var links = [{ label: 'RSVP', target: 'rsvp-card' }];
+    var links = [];
     rendered.forEach(function (section, i) {
       var base = 'section-' + slugify(titles[i] || 'section-' + (i + 1));
       var id = base, n = 2;
@@ -813,6 +881,8 @@
 
   function switchCode(e) {
     if (e) e.preventDefault();
+    closeModal();
+    if (modalBodyEl) modalBodyEl.innerHTML = '';
     forget(); state.data = null; hideCouple(); slideshow(null); renderDetails(null); renderCodeEntry(); updateFloat();
     var input = document.getElementById('code'); if (input) input.focus();
   }
