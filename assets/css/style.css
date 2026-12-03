@@ -299,6 +299,7 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
 #rsvp-card .rsvp-form .btn-wide,
 #rsvp-modal-body .rsvp-form .btn-wide,
 #rsvp-card .rsvp-continue,
+#rsvp-card .rsvp-cta,
 .rsvp-float {
   border-radius: 10px;
   padding: 8px 16px;
@@ -317,9 +318,13 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
 #rsvp-card .rsvp-form .btn-wide:hover,
 #rsvp-modal-body .rsvp-form .btn-wide:hover,
 #rsvp-card .rsvp-continue:hover,
+#rsvp-card .rsvp-cta:hover,
 .rsvp-float:hover { background: var(--burgundy-deep); }
 .rsvp-float { display: inline-flex; align-items: center; justify-content: center; border-radius: 999px !important; }
-.rsvp-float::after {
+/* the RSVP prompt card: the same pill as the pinned button, sitting in the page */
+#rsvp-card .rsvp-cta { display: inline-flex; align-items: center; justify-content: center; margin-top: 4px; border-radius: 999px !important; cursor: pointer; }
+.rsvp-float::after,
+.rsvp-cta::after {
   content: '';
   flex: 0 0 auto;
   width: 1em; height: 1em;
