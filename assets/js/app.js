@@ -253,8 +253,7 @@
       seatBadge(inv.guests.length),
       d.seatNote ? el('p', { class: 'seat-note', text: d.seatNote }) : null,
       el('p', { class: 'lead rsvp-note' }, ['Kindly reply for each guest by ', el('strong', { class: 'rsvp-deadline', text: currentDeadline() }), '. Please see the event details below.']),
-      form,
-      el('p', { class: 'switch' }, [el('a', { href: '#', onclick: switchCode, text: 'Not you? Use a different code' })])
+      form
     ]);
     show.intoModal = false;
     if (openNow) openModal();
@@ -287,13 +286,12 @@
         ' folder and mark it “Not spam”.'
       ]));
     }
-    nodes.push(d.closed
-      ? el('p', { class: 'small muted', text: 'RSVPs are now closed. If something has changed, please contact us directly.' })
-      : el('p', { class: 'small muted' }, [
-          'You can change your response until ' + currentDeadline() + '. ',
-          el('button', { type: 'button', class: 'link-btn', text: 'Change my response', onclick: function () { renderForm(true); } })
-        ]));
-    nodes.push(el('p', { class: 'switch' }, [el('a', { href: '#', onclick: switchCode, text: 'Not you? Use a different code' })]));
+    if (d.closed) {
+      nodes.push(el('p', { class: 'small muted', text: 'RSVPs are now closed. If something has changed, please contact us directly.' }));
+    } else {
+      nodes.push(el('p', { class: 'small muted', text: 'You can change your response until ' + currentDeadline() + '.' }));
+      nodes.push(el('button', { type: 'button', class: 'btn-change', text: 'Change my response', onclick: function () { renderForm(true); } }));
+    }
     show.keepCompact = true; card.classList.add('compact');
     show(nodes); show.keepCompact = false;
     updateFloat();
@@ -303,8 +301,7 @@
     show([
       el('p', { class: 'eyebrow', text: state.data.invite.party }),
       el('h2', { class: 'card-title', text: 'RSVPs are closed' }), ornament(),
-      el('p', { class: 'lead', text: 'The RSVP deadline has passed. If you’d still like to reply, please contact us directly.' }),
-      el('p', { class: 'switch' }, [el('a', { href: '#', onclick: switchCode, text: 'Use a different code' })])
+      el('p', { class: 'lead', text: 'The RSVP deadline has passed. If you’d still like to reply, please contact us directly.' })
     ]);
   }
 
@@ -898,13 +895,6 @@
     }).catch(function () { splashReady(false); renderError(); });
   }
 
-  function switchCode(e) {
-    if (e) e.preventDefault();
-    closeModal();
-    if (modalBodyEl) modalBodyEl.innerHTML = '';
-    forget(); state.data = null; hideCouple(); slideshow(null); renderDetails(null); renderCodeEntry(); updateFloat();
-    var input = document.getElementById('code'); if (input) input.focus();
-  }
   function remember(code) {
     try { localStorage.setItem(CODE_KEY, code); } catch (e) {}
     try { var u = new URL(location.href); u.searchParams.set('c', code); u.searchParams.delete('code'); history.replaceState(null, '', u); } catch (e) {}
