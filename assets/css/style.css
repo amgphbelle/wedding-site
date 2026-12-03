@@ -7,6 +7,7 @@
   --gold-deep: #8A6420;
   --gold-line: #D9B985;
   --pearl: #F5F0F0;
+  --linen-background: var(--pearl) url('../img/linen-bg.webp') center top / 100% auto repeat-y scroll;
   --pearl-hi: #FDF9F9;
   --ink: #3B2A2D;
   --muted: #6F6466;
@@ -25,16 +26,7 @@ body {
   font-weight: 500;
   line-height: 1.55;
   color: var(--ink);
-  background: var(--pearl);
-}
-
-/* soft satin, like the invitation paper */
-.satin {
-  position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(120% 70% at 85% 8%, rgba(255,255,255,.95), rgba(255,255,255,0) 55%),
-    radial-gradient(90% 60% at 10% 95%, rgba(255,255,255,.7), rgba(255,255,255,0) 60%),
-    linear-gradient(118deg, #F2ECEC 0%, #FBF8F8 14%, #F1EAEA 27%, #FCFAFA 41%, #EFE8E8 55%, #FAF6F6 68%, #F0E9E9 82%, #FBF8F8 100%);
+  background: var(--linen-background);
 }
 
 a { color: var(--burgundy); }
@@ -82,7 +74,7 @@ html.splash-on .hero .hero-text { animation: none; opacity: 0; }   /* appear onc
 html.splash-on .splash {
   display: block; position: fixed; inset: 0; z-index: 9999; cursor: pointer;
 }
-.splash-bg { position: absolute; inset: 0; background: radial-gradient(120% 90% at 30% 20%, var(--pearl-hi), var(--pearl) 60%, #EDE4E4); transition: opacity .7s ease; }
+.splash-bg { position: absolute; inset: 0; background: var(--linen-background); transition: opacity .7s ease; }
 .splash-stage {
   position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
   padding: 24px; text-align: center;
@@ -119,7 +111,7 @@ html.splash-on .splash.sealed { cursor: default; }
   cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .envelope-seal img { display: block; width: 100%; height: auto; filter: drop-shadow(0 3px 4px rgba(70, 8, 16, .4)); animation: seal-beckon 2.4s ease-in-out 1.4s infinite; }
-.envelope-hint { margin: 30px 0 0; color: var(--burgundy); font-family: 'Parisienne', 'Snell Roundhand', cursive; font-weight: 400; font-size: 28px; text-align: center; }
+.envelope-hint { margin: 30px 0 0; color: var(--burgundy); font-family: 'CampanaScript', 'Parisienne', 'Snell Roundhand', cursive; font-weight: 400; font-size: 28px; text-align: center; }
 .splash.leaving .envelope-stage { opacity: 0; transition: opacity .7s ease; }
 @keyframes seal-beckon { 50% { transform: scale(1.06); } }
 @keyframes envelope-give-up { to { opacity: 0; visibility: hidden; } }
