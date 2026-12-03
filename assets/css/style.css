@@ -344,6 +344,8 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
 #rsvp-card .rsvp-cta:hover,
 .rsvp-float:hover { background: var(--burgundy-deep); }
 .rsvp-float { display: inline-flex; align-items: center; justify-content: center; border-radius: 999px !important; }
+.rsvp-float.rsvp-float-secondary { color: var(--burgundy); background: var(--pearl); border: 1px solid var(--burgundy); }
+.rsvp-float.rsvp-float-secondary:hover { background: var(--pearl-hi); }
 /* the RSVP prompt card: the same pill as the pinned button, sitting in the page */
 #rsvp-card .rsvp-cta { display: inline-flex; align-items: center; justify-content: center; margin-top: 4px; border-radius: 999px !important; cursor: pointer; }
 .rsvp-float::after,
