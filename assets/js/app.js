@@ -322,7 +322,6 @@
     clearNav();
     if (!details || !details.sections || !details.sections.length) { detailsEl.hidden = true; return; }
     detailsEl.appendChild(el('div', { class: 'details-head' }, [
-      el('p', { class: 'eyebrow', text: 'For our guests' }),
       el('h2', { class: 'section-title', text: 'The Celebration' }), ornament()
     ]));
     var navTitles = [];
