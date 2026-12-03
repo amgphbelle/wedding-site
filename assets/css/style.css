@@ -132,7 +132,7 @@ html.splash-on .splash.sealed { cursor: default; }
   font-display: swap;
 }
 .names { margin: 0; font-family: 'Maratre', var(--script); font-weight: 400; color: var(--burgundy); line-height: .95; }
-.names .name { font-size: clamp(102px, 13vw, 164px); }
+.names .name { font-size: clamp(112.2px, 14.3vw, 180.4px); }
 .names .amp { display: inline-block; margin-left: .06em; vertical-align: middle; }
 .names .amp img { display: block; width: clamp(56px, 8vw, 108px); height: auto; }
 .names .name-2 { display: block; margin-top: -.08em; padding-left: .25em; }
@@ -155,14 +155,14 @@ html.splash-on .splash.sealed { cursor: default; }
 .hero.has-photo .invite-line { margin-top: clamp(6px, 1.5svh, 16px); }
 
 @media (orientation: portrait) {
-  .hero.has-photo .names .name { font-size: clamp(76px, min(19vw, 16svh), 170px); }
+  .hero.has-photo .names .name { font-size: clamp(83.6px, min(20.9vw, 17.6svh), 187px); }
   .hero.has-photo .names .amp img { width: clamp(40px, 9vw, 92px); }
 }
 
 @media (orientation: landscape) {
   .hero.has-photo .hero-inner { grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); gap: 0; }
   .hero.has-photo .hero-text { grid-column: 2; }
-  .hero.has-photo .names .name { font-size: clamp(48px, min(13vw, 22svh), 180px); }
+  .hero.has-photo .names .name { font-size: clamp(52.8px, min(14.3vw, 24.2svh), 198px); }
   .hero.has-photo .names .amp img { width: clamp(28px, min(7vw, 11svh), 100px); }
   .hero.has-photo .invite-line { margin-top: clamp(6px, 1svh, 12px); max-width: 24em; white-space: normal; }
 }
@@ -178,7 +178,7 @@ html.splash-on .splash.sealed { cursor: default; }
 
 @media (max-width: 760px), (orientation: landscape) and (max-height: 550px) and (pointer: coarse) {
   .hero.has-photo .invite-line { margin-top: clamp(6px, 1.5svh, 16px); }
-  .hero.has-photo .names .name { font-size: clamp(72px, min(24vw, 23svh), 164px); }
+  .hero.has-photo .names .name { font-size: clamp(79.2px, min(26.4vw, 25.3svh), 180.4px); }
   .hero.has-photo .date, .hero.has-photo .city { font-size: clamp(20px, 4.5svh, 28px); }
 }
 
