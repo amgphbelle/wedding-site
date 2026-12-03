@@ -343,7 +343,7 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
 
 /* Match the View Map button treatment */
 #rsvp-card .rsvp-form .btn-wide,
-#rsvp-modal-body .rsvp-form .btn-wide,
+.modal-footer .btn-wide,
 #rsvp-card .rsvp-continue,
 #rsvp-card .rsvp-cta,
 .rsvp-float {
@@ -360,9 +360,9 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
   border: none;
   text-decoration: none;
 }
-#rsvp-card .rsvp-form .btn-wide, #rsvp-modal-body .rsvp-form .btn-wide { display: flex; width: auto; margin-top: 26px; margin-left: auto; margin-right: auto; }
+#rsvp-card .rsvp-form .btn-wide { display: flex; width: auto; margin-top: 26px; margin-left: auto; margin-right: auto; }
 #rsvp-card .rsvp-form .btn-wide:hover,
-#rsvp-modal-body .rsvp-form .btn-wide:hover,
+.modal-footer .btn-wide:hover,
 #rsvp-card .rsvp-continue:hover,
 #rsvp-card .rsvp-cta:hover,
 .rsvp-float:hover { background: var(--burgundy-deep); }
@@ -667,7 +667,15 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
   overflow: hidden; background: #FBF7F6; border: 1px solid rgba(196, 154, 99, .5);
   box-shadow: 0 30px 70px -30px rgba(70, 8, 16, .55); animation: modal-in .28s ease both;
 }
-.modal-body { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 46px clamp(18px, 4vw, 34px) 26px; }
+.modal-body { min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 46px clamp(18px, 4vw, 34px) 26px; }
+.modal-footer {
+  flex: none; position: relative; padding: 12px clamp(18px, 4vw, 34px);
+  background: var(--pearl); border-top: 1px solid var(--gold-line);
+  box-shadow: 0 -4px 12px rgba(59, 42, 45, .08);
+}
+.modal-footer .btn-wide { width: auto; margin: 0 auto; }
+.modal-footer .form-status { min-height: 0; margin: 0; }
+.modal-footer .form-status:not(:empty) { margin-bottom: 8px; }
 /* the modal's heading, seat card, notes and "not you" line sit centred; the form rows keep their own left alignment */
 #rsvp-modal-body { text-align: center; }
 .modal-panel:focus { outline: none; }
