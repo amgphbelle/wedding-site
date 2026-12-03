@@ -41,8 +41,7 @@ html.splash-on #hero .hero-photo { display: none !important; }
 .hero:not(.locked) { height: 100vh; min-height: 100vh; height: 100dvh; min-height: 100dvh; aspect-ratio: auto; display: flex; align-items: center; justify-content: center; }
 .hero:not(.locked) .hero-inner { width: 100%; height: 100%; position: relative; z-index: 2; }
 
-@media (max-width: 760px) {
-  .hero:not(.locked) { height: 100vh; min-height: 100vh; height: 100dvh; min-height: 100dvh; aspect-ratio: auto; }
+@media (orientation: portrait) {
   .hero-photo-desktop { display: none; }
   .hero-photo-mobile { display: block; }
 }
@@ -55,7 +54,6 @@ html.splash-on #hero .hero-photo { display: none !important; }
   display: grid; grid-template-columns: 1fr; align-items: center; gap: clamp(24px, 4vw, 56px);
 }
 .hero-text { text-align: center; justify-self: center; }
-.hero.has-photo .hero-text { position: relative; top: -90px; }
 .hero-rule { width: 1.5px; align-self: stretch; min-height: 320px; background: var(--burgundy); }
 .hero-mark { justify-self: start; }
 .monogram { display: block; width: clamp(240px, 32vw, 380px); height: auto; aspect-ratio: 1; cursor: pointer; }
@@ -142,6 +140,23 @@ html.splash-on .splash.sealed { cursor: default; }
   font-family: 'Instrument Serif', var(--serif); font-weight: 400; font-size: clamp(26px, 3.4vw, 38px); letter-spacing: .01em; line-height: 1.1;
 }
 .city { margin: 4px 0 0; font-family: var(--script); color: var(--burgundy); font-size: clamp(26px, 3.2vw, 34px); line-height: 1.2; }
+
+.hero.has-photo .hero-inner { max-width: none; align-items: start; }
+.hero.has-photo .hero-text { min-width: 0; }
+.hero.has-photo .invite-line { margin-top: clamp(6px, 1.5svh, 16px); }
+
+@media (orientation: portrait) {
+  .hero.has-photo .names .name { font-size: clamp(76px, min(19vw, 16svh), 170px); }
+  .hero.has-photo .names .amp img { width: clamp(40px, 9vw, 92px); }
+}
+
+@media (orientation: landscape) {
+  .hero.has-photo .hero-inner { grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); gap: 0; }
+  .hero.has-photo .hero-text { grid-column: 2; }
+  .hero.has-photo .names .name { font-size: clamp(48px, min(13vw, 22svh), 180px); }
+  .hero.has-photo .names .amp img { width: clamp(28px, min(7vw, 11svh), 100px); }
+  .hero.has-photo .invite-line { max-width: 24em; white-space: normal; }
+}
 
 /* ---------- card ---------- */
 main { padding: 0 16px 48px; }
