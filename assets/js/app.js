@@ -27,8 +27,14 @@
     (kids || []).forEach(function (c) { if (c != null) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
     return n;
   }
-  function show(nodes) {
+  function show(nodes, footer) {
     var target = (show.intoModal && modalBodyEl) ? modalBodyEl : card;
+    if (target === modalBodyEl) {
+      var previousFooter = modalPanelEl.querySelector('.modal-footer');
+      if (previousFooter) previousFooter.remove();
+      if (footer) modalPanelEl.appendChild(footer);
+      target.scrollTop = 0;
+    }
     if (!show.keepCompact) target.classList.remove('compact');
     target.innerHTML = '';
     nodes.forEach(function (n) { if (n) target.appendChild(n); });
@@ -194,11 +200,10 @@
     var msg = el('textarea', { id: 'message', rows: '3', maxlength: '1000', placeholder: 'A note for ' + (coupleNames() || 'the couple') });
     msg.value = (prev && prev.message) || '';
     var status = el('p', { class: 'form-status', role: 'status', 'aria-live': 'polite' });
-    var submit = el('button', { type: 'submit', class: 'btn btn-wide', text: prev ? 'Update RSVP' : 'Submit' });
-    var form = el('form', { class: 'rsvp-form', novalidate: true, onsubmit: onSubmit }, rows.concat([
+    var submit = el('button', { type: 'submit', form: 'rsvp-response-form', class: 'btn btn-wide', text: prev ? 'Update RSVP' : 'Submit' });
+    var form = el('form', { id: 'rsvp-response-form', class: 'rsvp-form', novalidate: true, onsubmit: onSubmit }, rows.concat([
       el('div', { class: 'field' }, [el('label', { for: 'email', class: 'field-label' }, ['Email ', el('span', { class: 'optional', text: '(optional — we’ll email you a confirmation)' })]), email]),
       el('div', { class: 'field' }, [el('label', { for: 'message', class: 'field-label' }, ['Message ', el('span', { class: 'optional', text: '(optional)' })]), msg]),
-      status, submit
     ]));
 
     function onSubmit(e) {
@@ -241,7 +246,7 @@
       d.seatNote ? el('p', { class: 'seat-note', text: d.seatNote }) : null,
       el('p', { class: 'lead rsvp-note' }, ['Kindly reply for each guest by ', el('strong', { class: 'rsvp-deadline', text: currentDeadline() }), '. Please see the event details below.']),
       form
-    ]);
+    ], el('div', { class: 'modal-footer' }, [status, submit]));
     show.intoModal = false;
     if (openNow) openModal();
   }
