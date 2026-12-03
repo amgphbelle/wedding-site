@@ -904,6 +904,18 @@
   var DEFAULT_TITLE = document.title;
   function setText(id, t) { var n = document.getElementById(id); if (n) n.textContent = t || ''; }
   var currentHero = null;
+  if (heroEl && window.ResizeObserver) {
+    var heroText = heroEl.querySelector('.hero-text');
+    var heroTextObserver = new ResizeObserver(function () {
+      var textHeight = heroText.offsetHeight;
+      if (textHeight) {
+        var fit = Math.min(1, heroEl.clientHeight * 0.5 / textHeight);
+        heroText.style.setProperty('--hero-text-fit', fit);
+      }
+    });
+    heroTextObserver.observe(heroEl);
+    heroTextObserver.observe(heroText);
+  }
   var heroMedia = window.matchMedia ? window.matchMedia('(orientation: portrait)') : null;
   function heroPhoto(hero) {
     currentHero = hero || null;
