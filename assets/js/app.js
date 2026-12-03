@@ -337,9 +337,6 @@
     detailsEl.innerHTML = '';
     clearNav();
     if (!details || !details.sections || !details.sections.length) { detailsEl.hidden = true; return; }
-    detailsEl.appendChild(el('div', { class: 'details-head' }, [
-      el('h2', { class: 'section-title', text: 'The Celebration' }), ornament()
-    ]));
     var navTitles = [];
     details.sections.forEach(function (sec) {
       navTitles.push(sec.title);
