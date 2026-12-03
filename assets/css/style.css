@@ -276,8 +276,6 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
 .btn-ghost:hover { background: rgba(126, 16, 32, .07); }
 .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; }
 .form-status { min-height: 1.4em; margin: 16px 0 0; text-align: center; }
-.switch { margin: 22px 0 0; font-size: 16px; }
-.switch a { color: var(--muted); }
 
 /* compact RSVP summary (after replying) */
 .card.compact { padding-top: 26px; padding-bottom: 22px; }
@@ -285,7 +283,16 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
 .answers-compact { list-style: none; padding: 0; margin: 6px auto 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .answers-compact li { display: inline-flex; gap: 8px; align-items: baseline; padding: 6px 14px; border: 1px solid rgba(196, 154, 99, .5); background: rgba(255,255,255,.6); }
 .answers-compact .answer-val { font-size: 14px; letter-spacing: .12em; text-transform: uppercase; }
-.link-btn { font: inherit; background: none; border: 0; padding: 0; color: var(--burgundy); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+/* the secondary action on the answered card: a pill, but ghosted so it never competes with RSVP NOW */
+.btn-change {
+  display: inline-flex; align-items: center; justify-content: center;
+  margin: 14px auto 0; padding: 8px 20px;
+  font-family: 'Quattrocento', var(--serif); font-size: clamp(16px, 2vw, 20px);
+  font-weight: 400; line-height: 1.15; letter-spacing: normal; text-transform: uppercase;
+  color: var(--burgundy); background: transparent; border: 1px solid var(--burgundy);
+  border-radius: 999px !important; cursor: pointer;
+}
+.btn-change:hover { background: rgba(126, 16, 32, .07); }
 
 /* pinned RSVP button */
 .rsvp-float {
