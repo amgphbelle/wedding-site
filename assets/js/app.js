@@ -168,6 +168,21 @@
     return answers;
   }
 
+  // The card at the top of the page for a guest who hasn't answered yet: their party, their seats,
+  // the deadline, and one way in. It replaces the blank space left when the form moved into the modal.
+  function renderPrompt() {
+    var inv = state.data.invite;
+    var badge = seatBadge(inv.guests.length);
+    badge.classList.add('seat-card-small');
+    show([
+      el('p', { class: 'eyebrow', text: 'Your RSVP' }),
+      el('h2', { class: 'party party-small', text: inv.party }),
+      badge,
+      el('p', { class: 'lead rsvp-note' }, ['Kindly reply for each guest by ', el('strong', { class: 'rsvp-deadline', text: currentDeadline() }), '.']),
+      el('button', { type: 'button', class: 'rsvp-cta', text: 'RSVP NOW', onclick: function () { openModal(); } })
+    ]);
+  }
+
   function renderForm(openNow) {
     var d = state.data, inv = d.invite, prev = d.response, answers = matchAnswers(inv, prev);
     var rows = inv.guests.map(function (g, i) {
@@ -229,10 +244,10 @@
     }
     function fail(t) { status.textContent = t; status.className = 'form-status alert'; return false; }
 
+    // With no answer on file the card at the top carries the deadline prompt; when they already
+    // answered it holds their summary and must stay, or closing the modal would leave them nothing.
+    if (!d.response) renderPrompt();
     show.intoModal = true;   // the form lives in the modal, opened by RSVP NOW
-    // With no answer on file the card still holds "Retrieving details…" — clear it, so the :empty rule hides it.
-    // (When they already answered, the card holds their summary and must stay, or closing the modal would leave them nothing.)
-    if (!d.response) card.innerHTML = '';
     show([
       el('h2', { class: 'section-title', text: 'RSVP' }),
       seatBadge(inv.guests.length),
@@ -304,7 +319,9 @@
     var need = !!(state.data && !state.data.response && !state.data.closed);
     // Show it only once the hero has scrolled away — the same moment the nav bar starts sticking to the top.
     var heroGone = heroEl ? heroEl.getBoundingClientRect().bottom <= 0 : true;
-    floatBtn.hidden = !(need && heroGone);
+    // …and only once the RSVP prompt card (which has its own RSVP NOW) has scrolled past, so the two never share the screen.
+    var promptGone = !card || !card.firstChild || card.getBoundingClientRect().bottom <= 0;
+    floatBtn.hidden = !(need && heroGone && promptGone);
   }
   window.addEventListener('scroll', updateFloat, { passive: true });
   window.addEventListener('resize', updateFloat);
