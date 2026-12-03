@@ -7,6 +7,7 @@
   var MAX_FLICK = 7;      // fastest spin, in pictures per second
   var BASE = 240, SIDE = 268;             // sizes below are for a picture 240 wide; SIDE: how big each one looks overall
   var CARD = { w: 228, h: 290, x: 14, y: 14, pw: 200, ph: 222 };   // white frame drawn around a plain photo
+  var LAND_CARD = { w: 290, h: 228, x: 14, y: 14, pw: 262, ph: 200 };   // the same frame, on its side, for a landscape photo
   var TILT = [-5, 7, -8, 6, -4];          // plain photos lean a little, alternating
   var CUT_TILT = [-2.5, 3.5, -4, 3, -2];  // cut-outs already lean in their own artwork, so only a nudge
   var STEP = 1.24;                        // gap between pictures, as a share of their width
@@ -29,7 +30,10 @@
     x.drawImage(img, 0, 0, w, h);
     var a = x.getImageData(0, 0, w, h).data;
     function alpha(i, j) { return a[(j * w + i) * 4 + 3]; }
-    if (Math.min(alpha(0, 0), alpha(w - 1, 0), alpha(0, h - 1), alpha(w - 1, h - 1)) > 200) return { img: img, w: CARD.w, h: CARD.h, framed: true };
+    if (Math.min(alpha(0, 0), alpha(w - 1, 0), alpha(0, h - 1), alpha(w - 1, h - 1)) > 200) {
+      var card = nw >= nh ? LAND_CARD : CARD;   // a wide photo gets a wide frame instead of being cropped to portrait
+      return { img: img, w: card.w, h: card.h, framed: true, card: card };
+    }
     var l = w, t = h, r = -1, b = -1;
     for (var j = 0; j < h; j++) for (var i = 0; i < w; i++) if (alpha(i, j) > 24) {
       if (i < l) l = i; if (i > r) r = i; if (j < t) t = j; if (j > b) b = j;
@@ -37,21 +41,22 @@
     if (r < 0) return null;
     l = Math.max(0, l - 1) / s; t = Math.max(0, t - 1) / s;
     var sw = Math.min(nw, (r + 2) / s) - l, sh = Math.min(nh, (b + 2) / s) - t, k = SIDE / Math.sqrt(sw * sh);
-    k = Math.min(k, 340 / sw, 360 / sh);
+    k = Math.min(k, LAND_CARD.w / sw, 360 / sh);   // a cut-out is never wider than the landscape frame
     return { img: img, w: sw * k, h: sh * k, sx: l, sy: t, sw: sw, sh: sh };
   }
   function paint(canvas, pic) {
-    var d = 2, w = pic ? pic.w : CARD.w, h = pic ? pic.h : CARD.h;
+    var card = (pic && pic.card) || CARD;
+    var d = 2, w = pic ? pic.w : card.w, h = pic ? pic.h : card.h;
     canvas.width = Math.round(w * d); canvas.height = Math.round(h * d);
     var x = canvas.getContext('2d');
     x.scale(d, d); x.imageSmoothingQuality = 'high';
     if (pic && !pic.framed) { x.drawImage(pic.img, pic.sx, pic.sy, pic.sw, pic.sh, 0, 0, w, h); return; }
     x.fillStyle = '#FFFDF9'; x.fillRect(0, 0, w, h);
-    x.fillStyle = '#EFE6E2'; x.fillRect(CARD.x, CARD.y, CARD.pw, CARD.ph);   // empty frame while it loads
+    x.fillStyle = '#EFE6E2'; x.fillRect(card.x, card.y, card.pw, card.ph);   // empty frame while it loads
     if (!pic) return;
-    var iw = pic.img.naturalWidth, ih = pic.img.naturalHeight, k = Math.max(CARD.pw / iw, CARD.ph / ih);
-    var sw = CARD.pw / k, sh = CARD.ph / k;
-    x.drawImage(pic.img, (iw - sw) / 2, (ih - sh) * 0.4, sw, sh, CARD.x, CARD.y, CARD.pw, CARD.ph);
+    var iw = pic.img.naturalWidth, ih = pic.img.naturalHeight, k = Math.max(card.pw / iw, card.ph / ih);
+    var sw = card.pw / k, sh = card.ph / k;
+    x.drawImage(pic.img, (iw - sw) / 2, (ih - sh) * 0.4, sw, sh, card.x, card.y, card.pw, card.ph);
   }
   function fill(it) {
     var pic = pics[it.id];
@@ -96,8 +101,12 @@
   function layout() {
     var full = box.clientWidth, n = items.length;
     if (!full || !n) return;
-    var w = Math.max(150, Math.min(215, full * 0.52)), k = w / BASE, tallest = 0;
-    size.w = w; size.step = w * STEP; size.rise = w * 0.55;
+    // A phone sizes the pictures so a landscape one is 90% of the screen width; a desktop grows them 10%.
+    var vw = document.documentElement.clientWidth || full;
+    var narrow = vw < 760;
+    var w = narrow ? Math.min((0.9 * vw) * BASE / LAND_CARD.w, 348) : Math.min(236, full * 0.52);
+    var k = w / BASE, tallest = 0;
+    size.w = w; size.step = w * STEP; size.rise = w * (narrow ? 0.42 : 0.55);
     items.forEach(function (it) {
       it.canvas.style.width = it.w * k + 'px'; it.canvas.style.height = it.h * k + 'px';
       it.dx = -it.w * k / 2; it.dh = it.h * k;
