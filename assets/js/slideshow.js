@@ -101,10 +101,10 @@
   function layout() {
     var full = box.clientWidth, n = items.length;
     if (!full || !n) return;
-    // A phone sizes the pictures so a landscape one is 90% of the screen width; a desktop grows them 20%.
+    // A phone sizes the pictures so a landscape one is 90% of the screen width; a desktop grows them 25%.
     var vw = document.documentElement.clientWidth || full;
     var narrow = vw < 760;
-    var w = narrow ? Math.min((0.9 * vw) * BASE / LAND_CARD.w, 348) : Math.min(258, full * 0.52);
+    var w = narrow ? Math.min((0.9 * vw) * BASE / LAND_CARD.w, 348) : Math.min(323, full * 0.52);
     var k = w / BASE, tallest = 0, widest = 0;
     size.w = w; size.rise = w * (narrow ? 0.42 : 0.55);
     var level = Math.cos(8 * Math.PI / 180), lean = Math.sin(8 * Math.PI / 180);
