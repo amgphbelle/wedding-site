@@ -902,7 +902,7 @@
   var DEFAULT_TITLE = document.title;
   function setText(id, t) { var n = document.getElementById(id); if (n) n.textContent = t || ''; }
   var currentHero = null;
-  var heroMedia = window.matchMedia ? window.matchMedia('(max-width: 760px)') : null;
+  var heroMedia = window.matchMedia ? window.matchMedia('(orientation: portrait)') : null;
   function heroPhoto(hero) {
     currentHero = hero || null;
     if (!heroEl) return Promise.resolve(false);
