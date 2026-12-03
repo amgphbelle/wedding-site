@@ -7,7 +7,9 @@
   var MAX_FLICK = 7;      // fastest spin, in pictures per second
   var BASE = 240, SIDE = 268;             // sizes below are for a picture 240 wide; SIDE: how big each one looks overall
   var CARD = { w: 228, h: 290, x: 14, y: 14, pw: 200, ph: 222 };   // white frame drawn around a plain photo
-  var TILT = [-5, 7, -8, 6, -4];
+  var TILT = [-5, 7, -8, 6, -4];          // plain photos lean a little, alternating
+  var CUT_TILT = [-2.5, 3.5, -4, 3, -2];  // cut-outs already lean in their own artwork, so only a nudge
+  var STEP = 1.24;                        // gap between pictures, as a share of their width
   var box = document.getElementById('slideshow'), items = [];
   var ids = [], pics = {}, turn = 0;      // pics[id]: undefined (loading), null (couldn't load) or the picture
   var pos = 0, v = 0, goal = null, size = { w: 0, step: 1, rise: 0, floor: 0 };
@@ -55,7 +57,9 @@
     var pic = pics[it.id];
     it.w = pic ? pic.w : CARD.w; it.h = pic ? pic.h : CARD.h;
     paint(it.canvas, pic);
-    it.canvas.style.transform = !pic || pic.framed ? 'rotate(' + TILT[it.i % TILT.length] + 'deg)' : '';
+    // Every picture leans a little so the row doesn't look like a grid; cut-outs get a gentler angle.
+    var deg = (pic && !pic.framed) ? CUT_TILT[it.i % CUT_TILT.length] : TILT[it.i % TILT.length];
+    it.canvas.style.transform = 'rotate(' + deg + 'deg)';
   }
   function build() {
     var good = ids.filter(function (id) { return pics[id] !== null; }), list = good.slice();
@@ -93,16 +97,17 @@
     var full = box.clientWidth, n = items.length;
     if (!full || !n) return;
     var w = Math.max(150, Math.min(215, full * 0.52)), k = w / BASE, tallest = 0;
-    size.w = w; size.step = w * 0.98; size.rise = w * 0.55;
+    size.w = w; size.step = w * STEP; size.rise = w * 0.55;
     items.forEach(function (it) {
       it.canvas.style.width = it.w * k + 'px'; it.canvas.style.height = it.h * k + 'px';
       it.dx = -it.w * k / 2; it.dh = it.h * k;
       tallest = Math.max(tallest, it.dh);
     });
     tallest = Math.max(tallest, 320 * k);   // steady height while pictures come in
+    var tiltPad = Math.round(w * 0.1);      // room for the corners of the leaning pictures
     var reach = climb(Math.min(2.3, (full / 2 + w / 2) / size.step));   // how high the pictures at the edges get
-    box.style.height = Math.round(reach + tallest + 40) + 'px';
-    size.floor = reach + tallest / 2 + 12;
+    box.style.height = Math.round(reach + tallest + tiltPad + 40) + 'px';
+    size.floor = reach + tallest / 2 + tiltPad + 12;
     draw();
   }
   function climb(u) { return size.rise * (Math.sqrt(u * u + 0.16) - 0.4); }   // a rounded V
