@@ -1,4 +1,4 @@
-/* Wedding site: invitation code → RSVP card + details. Names, date and place appear only once a code checks out. */
+/* Wedding site: invitation code → details, with RSVP in a modal. Names, date and place appear only once a code checks out. */
 (function () {
   var CFG = window.WEDDING_CONFIG || {};
   var API = window.WeddingAPI;
@@ -168,19 +168,9 @@
     return answers;
   }
 
-  // The card at the top of the page for a guest who hasn't answered yet: their party, their seats,
-  // the deadline, and one way in. It replaces the blank space left when the form moved into the modal.
-  function renderPrompt() {
-    var inv = state.data.invite;
-    var badge = seatBadge(inv.guests.length);
-    badge.classList.add('seat-card-small');
-    show([
-      el('p', { class: 'eyebrow', text: 'Your RSVP' }),
-      el('h2', { class: 'party party-small', text: inv.party }),
-      badge,
-      el('p', { class: 'lead rsvp-note' }, ['Kindly reply for each guest by ', el('strong', { class: 'rsvp-deadline', text: currentDeadline() }), '.']),
-      el('button', { type: 'button', class: 'rsvp-cta', text: 'RSVP NOW', onclick: function () { openModal(); } })
-    ]);
+  function clearInviteCard() {
+    card.classList.remove('compact', 'fade-in');
+    card.innerHTML = '';
   }
 
   function renderForm(openNow) {
@@ -228,15 +218,15 @@
       API.rsvp({ code: inv.code, guests: guests, email: em, message: msg.value.trim() }).then(function (res) {
         if (!res.ok) {
           submit.disabled = false; submit.textContent = prev ? 'Update RSVP' : 'Submit';
-          if (res.error === 'closed') { state.data.closed = true; closeModal(); return renderSummaryOrClosed(); }
+          if (res.error === 'closed') { state.data.closed = true; updateFloat(); return fail('The RSVP deadline has passed. If you’d still like to reply, please contact us directly.'); }
           return fail(errorText(res.error));
         }
         state.data.response = res.response;
-        state.data.details = res.details || null;
-        closeModal();
-        renderSummary({ justSent: true, emailSent: res.emailSent });
+        state.data.details = res.details || state.data.details;
+        clearInviteCard();
+        renderThanks({ emailSent: res.emailSent });
+        updateFloat();
         if (state.data.details) renderDetails(state.data.details);
-        setTimeout(function () { scrollToEl(card); }, 60);
       }).catch(function () {
         submit.disabled = false; submit.textContent = prev ? 'Update RSVP' : 'Submit';
         fail('We couldn’t send your RSVP. Please check your connection and try again.');
@@ -244,10 +234,7 @@
     }
     function fail(t) { status.textContent = t; status.className = 'form-status alert'; return false; }
 
-    // With no answer on file the card at the top carries the deadline prompt; when they already
-    // answered it holds their summary and must stay, or closing the modal would leave them nothing.
-    if (!d.response) renderPrompt();
-    show.intoModal = true;   // the form lives in the modal, opened by RSVP NOW
+    show.intoModal = true;   // the form lives in the modal, opened by the pinned button
     show([
       el('h2', { class: 'section-title', text: 'RSVP' }),
       seatBadge(inv.guests.length),
@@ -259,25 +246,23 @@
     if (openNow) openModal();
   }
 
-  function renderSummary(opts) {
-    opts = opts || {};
-    var d = state.data, inv = d.invite, r = d.response, yes = r.guests.some(function (g) { return g.attending === 'yes'; });
+  // Shown in the modal after a reply is saved. The page itself no longer keeps an RSVP card.
+  function renderThanks(opts) {
+    var d = state.data, inv = d.invite, r = d.response;
+    var yes = r.guests.some(function (g) { return g.attending === 'yes'; });
     var chips = el('ul', { class: 'answers-compact' }, r.guests.map(function (g) {
       return el('li', { class: g.attending === 'yes' ? 'is-yes' : 'is-no' }, [
         el('span', { class: 'answer-name', text: g.name }),
         el('span', { class: 'answer-val', text: g.attending === 'yes' ? 'Attending' : 'Not attending' })
       ]);
     }));
-    var nodes = [el('p', { class: 'eyebrow', text: opts.justSent ? inv.party : 'Your RSVP' })];
-    if (opts.justSent) {
-      nodes.push(el('h2', { class: 'card-title script', text: 'Thank you!' }));
-      nodes.push(el('p', { class: 'lead', text: yes ? 'We can’t wait to celebrate with you.' : 'We’ll miss you, and we’re grateful you let us know.' }));
-    } else {
-      nodes.push(el('h2', { class: 'party party-small', text: inv.party }));
-    }
-    var sc = seatBadge(inv.guests.length); sc.classList.add('seat-card-small'); nodes.push(sc);
-    nodes.push(chips);
-    if (opts.justSent && r.message) nodes.push(el('blockquote', { class: 'note' }, [multiline(r.message)]));
+    var nodes = [
+      el('p', { class: 'eyebrow', text: inv.party }),
+      el('h2', { class: 'card-title script', text: 'Thank you!' }),
+      el('p', { class: 'lead', text: yes ? 'We can’t wait to celebrate with you.' : 'We’ll miss you, and we’re grateful you let us know.' }),
+      chips
+    ];
+    if (r.message) nodes.push(el('blockquote', { class: 'note' }, [multiline(r.message)]));
     if (opts.emailSent) {
       var from = coupleNames() || 'us';
       nodes.push(el('p', { class: 'small email-note' }, [
@@ -286,43 +271,39 @@
         ' folder and mark it “Not spam”.'
       ]));
     }
-    if (d.closed) {
-      nodes.push(el('p', { class: 'small muted', text: 'RSVPs are now closed. If something has changed, please contact us directly.' }));
-    } else {
-      nodes.push(el('p', { class: 'small muted', text: 'You can change your response until ' + currentDeadline() + '.' }));
-      nodes.push(el('button', { type: 'button', class: 'btn-change', text: 'Change my response', onclick: function () { renderForm(true); } }));
-    }
-    show.keepCompact = true; card.classList.add('compact');
-    show(nodes); show.keepCompact = false;
+    nodes.push(el('p', { class: 'small muted', text: 'You can change your response until ' + currentDeadline() + '.' }));
+    show.intoModal = true;
+    show(nodes);
+    show.intoModal = false;
+  }
+
+  function renderSummaryOrClosed(opts) {
+    opts = opts || {};
+    clearInviteCard();
+    if (state.data.response && opts.justSent) renderThanks(opts);
+    else if (!state.data.response && !state.data.closed) renderForm(false);
     updateFloat();
   }
 
-  function renderClosed() {
-    show([
-      el('p', { class: 'eyebrow', text: state.data.invite.party }),
-      el('h2', { class: 'card-title', text: 'RSVPs are closed' }), ornament(),
-      el('p', { class: 'lead', text: 'The RSVP deadline has passed. If you’d still like to reply, please contact us directly.' })
-    ]);
-  }
-
-  function renderSummaryOrClosed() {
-    if (state.data.response) renderSummary(); else if (state.data.closed) renderClosed(); else renderForm();
-    updateFloat();
-  }
-
-  /* ---------- pinned RSVP button: opens the RSVP modal ---------- */
+  /* ---------- pinned button: RSVP NOW, or Change my response once they have answered ---------- */
   var floatBtn = document.getElementById('rsvp-float');
   function updateFloat() {
-    var need = !!(state.data && !state.data.response && !state.data.closed);
-    // Show it only once the hero has scrolled away — the same moment the nav bar starts sticking to the top.
+    var open = !!(state.data && !state.data.closed);
+    // Once the names have scrolled away — the same moment the nav bar starts sticking to the top.
     var heroGone = heroEl ? heroEl.getBoundingClientRect().bottom <= 0 : true;
-    // …and only once the RSVP prompt card (which has its own RSVP NOW) has scrolled past, so the two never share the screen.
-    var promptGone = !card || !card.firstChild || card.getBoundingClientRect().bottom <= 0;
-    floatBtn.hidden = !(need && heroGone && promptGone);
+    var showBtn = open && heroGone;
+    floatBtn.hidden = !showBtn;
+    if (!showBtn) return;
+    var label = state.data.response ? 'Change my response' : 'RSVP NOW';
+    if (floatBtn.textContent !== label) floatBtn.textContent = label;
   }
   window.addEventListener('scroll', updateFloat, { passive: true });
   window.addEventListener('resize', updateFloat);
-  floatBtn.addEventListener('click', function (e) { e.preventDefault(); openModal(); });
+  floatBtn.addEventListener('click', function (e) {
+    e.preventDefault();
+    if (!state.data || state.data.closed) return;
+    renderForm(true);
+  });
 
   function renderError(message, title) {
     show([
@@ -869,11 +850,14 @@
         splashReady(false);
         if (res.error === 'busy') return renderError('Our RSVP page is taking a short break. Please try again in about 10 minutes.', 'Just a moment');
         if (res.error === 'not_found') {
+          state.data = null;
           forget();
           hideCouple();
           slideshow(null);
           renderDetails(null);
-          return renderCodeEntry('', state.code, typed);   // focus the box only if they typed it; on a phone that opens the keyboard
+          renderCodeEntry('', state.code, typed);   // focus the box only if they typed it; on a phone that opens the keyboard
+          updateFloat();
+          return;
         }
         return renderError();
       }
