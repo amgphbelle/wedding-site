@@ -169,9 +169,14 @@ html.splash-on .splash.sealed { cursor: default; }
 
 @media (max-width: 760px), (orientation: landscape) {
   .hero:not(.locked).has-photo { padding-top: 10vh; padding-top: 10dvh; padding-bottom: 0; }
+  .hero.has-photo .hero-inner {
+    height: 50vh; height: 50dvh;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: center;
+  }
   .hero.has-photo .hero-text {
     scale: var(--hero-text-fit, 1);
-    transform-origin: top center;
+    transform-origin: center;
     animation-name: hero-text-appear;
   }
 }
