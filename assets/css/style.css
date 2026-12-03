@@ -165,21 +165,19 @@ html.splash-on .splash.sealed { cursor: default; }
   .hero.has-photo .invite-line { margin-top: clamp(6px, 1svh, 12px); max-width: 24em; white-space: normal; }
 }
 
-@media (max-width: 760px), (orientation: landscape) {
-  .hero:not(.locked).has-photo {
-    align-items: flex-start;
-    padding-top: 10vh; padding-top: 10dvh; padding-bottom: 0;
-  }
-  .hero.has-photo .hero-inner {
-    height: 50vh; height: 50dvh;
-    grid-template-rows: minmax(0, 1fr);
-    align-items: center;
-  }
-  .hero.has-photo .hero-text {
-    scale: var(--hero-text-fit, 1);
-    transform-origin: center;
-    animation-name: hero-text-appear;
-  }
+.hero:not(.locked).has-photo {
+  align-items: flex-start;
+  padding-top: 10vh; padding-top: 10dvh; padding-bottom: 0;
+}
+.hero.has-photo .hero-inner {
+  height: 50vh; height: 50dvh;
+  grid-template-rows: minmax(0, 1fr);
+  align-items: center;
+}
+.hero.has-photo .hero-text {
+  scale: var(--hero-text-fit, 1);
+  transform-origin: center;
+  animation-name: hero-text-appear;
 }
 
 @media (max-width: 760px), (orientation: landscape) and (max-height: 550px) and (pointer: coarse) {
