@@ -623,6 +623,8 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
   box-shadow: 0 30px 70px -30px rgba(70, 8, 16, .55); animation: modal-in .28s ease both;
 }
 .modal-body { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 46px clamp(18px, 4vw, 34px) 26px; }
+/* the modal's heading, seat card, notes and "not you" line sit centred; the form rows keep their own left alignment */
+#rsvp-modal-body { text-align: center; }
 .modal-panel:focus { outline: none; }
 .modal-close { position: absolute; top: 2px; right: 6px; z-index: 1; padding: 4px 10px; background: none; border: 0; color: var(--burgundy); font-size: 32px; line-height: 1; cursor: pointer; }
 html.modal-open, html.modal-open body { overflow: hidden; }
