@@ -601,13 +601,13 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
 .polaroid-title { margin: 0 0 24px; font-family: 'Maratre', var(--script); font-weight: 400; font-size: clamp(48px, 6vw, 72px); line-height: 1.1; color: var(--burgundy); text-wrap: balance; transform: rotate(var(--polaroid-tilt)); transform-origin: 50% 100%; }
 .polaroid-wrapper { position: relative; display: inline-block; }
 .polaroid-img { display: block; width: clamp(280px, 38vw, 460px); height: auto; pointer-events: none; filter: drop-shadow(0 8px 12px rgba(80, 30, 30, .2)); }
-.polaroid-ribbon { position: absolute; bottom: -28px; right: -24px; width: clamp(90px, 14vw, 170px); height: auto; pointer-events: none; }
+.polaroid-ribbon { position: absolute; bottom: -28px; right: -24px; height: 25%; width: auto; pointer-events: none; }
 
 @media (max-width: 760px) {
   .polaroid-rsvp { margin-top: 44px; }
   .polaroid-title { margin-bottom: 18px; }
   .polaroid-img { width: clamp(240px, 70vw, 340px); }
-  .polaroid-ribbon { bottom: -20px; right: -16px; width: clamp(70px, 12vw, 120px); }
+  .polaroid-ribbon { bottom: -20px; right: -16px; }
 }
 
 /* ---------- footer ---------- */
