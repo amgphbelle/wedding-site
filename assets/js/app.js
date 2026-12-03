@@ -294,7 +294,9 @@
     var showBtn = open && heroGone;
     floatBtn.hidden = !showBtn;
     if (!showBtn) return;
-    var label = state.data.response ? 'Change my response' : 'RSVP NOW';
+    var hasResponse = !!state.data.response;
+    floatBtn.classList.toggle('rsvp-float-secondary', hasResponse);
+    var label = hasResponse ? 'Change my response' : 'RSVP NOW';
     if (floatBtn.textContent !== label) floatBtn.textContent = label;
   }
   window.addEventListener('scroll', updateFloat, { passive: true });
