@@ -164,8 +164,25 @@ html.splash-on .splash.sealed { cursor: default; }
   .hero.has-photo .hero-text { grid-column: 2; }
   .hero.has-photo .names .name { font-size: clamp(48px, min(13vw, 22svh), 180px); }
   .hero.has-photo .names .amp img { width: clamp(28px, min(7vw, 11svh), 100px); }
-  .hero.has-photo .invite-line { max-width: 24em; white-space: normal; }
+  .hero.has-photo .invite-line { margin-top: clamp(6px, 1svh, 12px); max-width: 24em; white-space: normal; }
 }
+
+@media (max-width: 760px), (orientation: landscape) {
+  .hero:not(.locked).has-photo { padding-top: 10vh; padding-top: 10dvh; padding-bottom: 0; }
+  .hero.has-photo .hero-text {
+    scale: var(--hero-text-fit, 1);
+    transform-origin: top center;
+    animation-name: hero-text-appear;
+  }
+}
+
+@media (max-width: 760px), (orientation: landscape) and (max-height: 550px) and (pointer: coarse) {
+  .hero.has-photo .invite-line { margin-top: clamp(6px, 1.5svh, 16px); }
+  .hero.has-photo .names .name { font-size: clamp(72px, min(24vw, 23svh), 164px); }
+  .hero.has-photo .date, .hero.has-photo .city { font-size: clamp(20px, 4.5svh, 28px); }
+}
+
+@keyframes hero-text-appear { from { opacity: 0; } to { opacity: 1; } }
 
 /* ---------- card ---------- */
 main { padding: 0 16px 48px; }
