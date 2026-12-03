@@ -300,7 +300,9 @@
   var floatBtn = document.getElementById('rsvp-float');
   function updateFloat() {
     var need = !!(state.data && !state.data.response && !state.data.closed);
-    floatBtn.hidden = !need;   // the form is in a modal now, so the button is the only way in
+    // Show it only once the hero has scrolled away — the same moment the nav bar starts sticking to the top.
+    var heroGone = heroEl ? heroEl.getBoundingClientRect().bottom <= 0 : true;
+    floatBtn.hidden = !(need && heroGone);
   }
   window.addEventListener('scroll', updateFloat, { passive: true });
   window.addEventListener('resize', updateFloat);
