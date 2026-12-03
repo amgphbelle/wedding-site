@@ -218,7 +218,6 @@
         }
         state.data.response = res.response;
         state.data.details = res.details || null;
-        if (res.deadlineText) setDeadline(res.deadlineText);
         closeModal();
         renderSummary({ justSent: true, emailSent: res.emailSent });
         if (state.data.details) renderDetails(state.data.details);
@@ -874,7 +873,6 @@
         splashReady(true);
         remember(state.code);
         if (!/[?&]preview=1/.test(location.search) && API.visit) API.visit(state.code);   // background; previews from the dashboard aren't counted
-        setDeadline(res.deadlineText || '');
         renderSummaryOrClosed();
         slideshow(res.slideshow || []);
         renderDetails(res.details || null);
@@ -899,10 +897,6 @@
     try { var u = new URL(location.href); u.searchParams.delete('c'); u.searchParams.delete('code'); history.replaceState(null, '', u); } catch (e) {}
   }
   function currentDeadline() { return (state.data && state.data.deadlineText) || 'the deadline'; }
-  function setDeadline(t) {
-    ['deadline-text', 'float-deadline'].forEach(function (id) { var n = document.getElementById(id); if (n) n.textContent = t || ''; });
-    var line = document.getElementById('deadline-line'); if (line) line.hidden = !t;   // only shown once a code checks out
-  }
   function errorText(code) {
     return ({
       incomplete: 'Please choose an answer for everyone.',
@@ -989,7 +983,6 @@
     ['name-1', 'name-2', 'date-text', 'city-text', 'footer-text']
       .forEach(function (id) { setText(id, ''); });
     document.getElementById('hero').classList.add('locked');
-    setDeadline('');
     document.title = DEFAULT_TITLE;
   }
 
