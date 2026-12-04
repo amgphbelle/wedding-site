@@ -972,7 +972,7 @@
   /* ---------- names, date and place (only once a code checks out) ---------- */
   var DEFAULT_TITLE = document.title;
   function setText(id, t) { var n = document.getElementById(id); if (n) n.textContent = t || ''; }
-  var currentHero = null;
+  var currentHero = null, heroPhotoRequest = 0;
   if (heroEl && window.ResizeObserver) {
     var heroText = heroEl.querySelector('.hero-text');
     var heroTextObserver = new ResizeObserver(function () {
@@ -988,31 +988,33 @@
   var heroMedia = window.matchMedia ? window.matchMedia('(orientation: portrait)') : null;
   function heroPhoto(hero) {
     currentHero = hero || null;
+    var request = ++heroPhotoRequest;
     if (!heroEl) return Promise.resolve(false);
-    heroEl.classList.remove('has-photo');
-    heroEl.querySelectorAll('.hero-photo').forEach(function (img) { img.remove(); });
-    if (!hero) return Promise.resolve(false);
+    var previous = heroEl.querySelector('.hero-photo');
+    if (!hero) {
+      if (previous) previous.remove();
+      heroEl.classList.remove('has-photo');
+      return Promise.resolve(false);
+    }
     var mobile = !!(heroMedia && heroMedia.matches);
     var id = mobile ? (hero.mobile || hero.desktop) : (hero.desktop || hero.mobile);
-    var className = mobile ? 'hero-photo-mobile' : 'hero-photo-desktop';
-    function load(id, className) {
-      if (!id) return Promise.resolve(false);
-      return new Promise(function (resolve) {
-        queuePhoto(id, function (url) {
-          if (!url || !heroEl) { resolve(false); return; }
-          var img = heroEl.querySelector('.' + className);
-          if (!img) {
-            img = el('img', { class: 'hero-photo ' + className, alt: '', 'aria-hidden': 'true' });
-            heroEl.insertBefore(img, heroEl.firstChild);
-          }
-          img.onload = function () { heroEl.classList.add('has-photo'); resolve(true); };
-          img.onerror = function () { resolve(false); };
-          img.src = url;
-          if (img.complete && img.naturalWidth && img.onload) img.onload();
-        });
+    if (!id) return Promise.resolve(false);
+    return new Promise(function (resolve) {
+      queuePhoto(id, function (url) {
+        if (!url || request !== heroPhotoRequest) { resolve(false); return; }
+        if (previous && previous.src === url) { resolve(true); return; }
+        var img = el('img', { class: 'hero-photo', alt: '', 'aria-hidden': 'true' });
+        img.onload = function () {
+          if (request !== heroPhotoRequest) { resolve(false); return; }
+          if (previous) previous.replaceWith(img);
+          else heroEl.insertBefore(img, heroEl.firstChild);
+          heroEl.classList.add('has-photo');
+          resolve(true);
+        };
+        img.onerror = function () { resolve(false); };
+        img.src = url;
       });
-    }
-    return Promise.all([load(id, className)]).then(function () { return true; });
+    });
   }
   if (heroMedia) {
     var onHeroMediaChange = function () { if (currentHero) heroPhoto(currentHero); };
