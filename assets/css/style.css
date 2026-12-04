@@ -362,6 +362,8 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
 .card-title.script.rsvp-thanks-title { font-family: 'CampanaScript', var(--script); font-size: 60px; }
 .rsvp-thanks-lead, .rsvp-thanks-deadline { font-family: 'EB Garamond', var(--serif); }
 .rsvp-thanks-lead { font-style: italic; }
+.card-title.rsvp-error-title { font-family: 'Quattrocento', var(--serif); font-weight: 700; }
+.rsvp-error-lead { font-family: 'EB Garamond', var(--serif); }
 /* the secondary action on the answered card: a pill, but ghosted so it never competes with RSVP NOW */
 .btn-change {
   display: inline-flex; align-items: center; justify-content: center;
@@ -721,9 +723,13 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
 .modal-close {
   position: absolute; top: 12px; right: 12px; z-index: 1;
   display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
-  background: var(--pearl); border: 1px solid var(--gold-line); border-radius: 50%;
-  color: var(--burgundy); font: 400 24px/1 Arial, sans-serif; cursor: pointer;
+  background: var(--pearl); border: 1px solid var(--gold-line); border-radius: 50% !important;
+  color: var(--burgundy); font: 700 24px/1 Arial, sans-serif; cursor: pointer;
 }
+@media (hover: hover) {
+  .modal-close:hover { background: #FAE8EB; }
+}
+.modal-close:active { background: #F3D9DF; }
 html.modal-open, html.modal-open body { overflow: hidden; }
 @keyframes modal-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .modal-panel { animation: none; } }
