@@ -758,9 +758,9 @@
     var notes = rest.filter(function (it) { return !it.time && !it.image; });
     var big = place.image ? place : pics.pop(), small = pics.pop();
     function picture(it) { return it ? photo(it.image, it.heading, 'venue') : null; }
-    function caption(it) {   // a picture row's heading, in square brackets
+    function caption(it) {
       var t = it && it !== place ? it.heading.replace(/^\[|\]$/g, '') : '';
-      return t ? el('p', { class: 'venue-caption', text: '[' + t + ']' }) : null;
+      return t ? el('p', { class: 'venue-caption', text: t }) : null;
     }
     var where = [place.heading, place.address].filter(Boolean).join(', ');
     var mapHref = place.map || (where ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(where) : '');
