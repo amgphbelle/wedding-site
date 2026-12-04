@@ -133,8 +133,17 @@ html.splash-on .splash.sealed { cursor: default; }
 }
 .names { margin: 0; font-family: 'Maratre', var(--script); font-weight: 400; color: var(--burgundy); line-height: .95; }
 .names .name { font-size: clamp(112.2px, 14.3vw, 180.4px); }
-.names .amp { display: inline-block; margin-left: .06em; vertical-align: middle; }
-.names .amp img { display: block; width: clamp(56px, 8vw, 108px); height: auto; }
+@font-face {
+  font-family: 'SnellBT';
+  src: url('../fonts/SnellBT-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.names .amp {
+  display: inline-block; margin-left: .06em; vertical-align: baseline;
+  font-family: 'SnellBT', var(--script); font-size: clamp(56px, 8vw, 108px); line-height: 1;
+}
 .names .name-2 { display: block; margin-top: -.08em; padding-left: .25em; }
 .invite-line {
   margin: 22px auto 0; max-width: 21em; color: #d43864; text-transform: uppercase; text-wrap: balance;
@@ -156,12 +165,12 @@ html.splash-on .splash.sealed { cursor: default; }
 
 @media (orientation: portrait) {
   .hero.has-photo .names .name { font-size: clamp(83.6px, min(20.9vw, 17.6svh), 187px); }
-  .hero.has-photo .names .amp img { width: clamp(40px, 9vw, 92px); }
+  .hero.has-photo .names .amp { font-size: clamp(40px, 9vw, 92px); }
 }
 
 @media (orientation: landscape) {
   .hero.has-photo .names .name { font-size: clamp(52.8px, min(14.3vw, 24.2svh), 198px); }
-  .hero.has-photo .names .amp img { width: clamp(28px, min(7vw, 11svh), 100px); }
+  .hero.has-photo .names .amp { font-size: clamp(28px, min(7vw, 11svh), 100px); }
   .hero.has-photo .invite-line { margin-top: clamp(6px, 1svh, 12px); max-width: 24em; white-space: normal; }
 }
 
