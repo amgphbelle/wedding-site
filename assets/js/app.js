@@ -193,32 +193,74 @@
       return el('fieldset', { class: 'guest', 'data-i': i }, [
         el('legend', { class: 'sr-only', text: g.name }),
         el('div', { class: 'guest-head' }, [el('span', { class: 'guest-name', text: g.name })]),
-        el('div', { class: 'choices' }, [choice('yes', 'Joyfully accepts'), choice('no', 'Regretfully declines')])
+        el('div', { class: 'choices' }, [choice('yes', 'Joyfully accepts'), choice('no', 'Regretfully declines')]),
+        el('p', { id: group + '-error', class: 'field-error alert', hidden: true, text: 'Choose Accept or Decline for this guest.' })
       ]);
     });
     var email = el('input', { id: 'email', type: 'email', autocomplete: 'email', maxlength: '120', placeholder: 'you@example.com', value: (prev && prev.email) || inv.email || '' });
+    var emailError = el('p', { id: 'rsvp-email-error', class: 'field-error alert', hidden: true, text: 'Enter a valid email address or leave this field blank.' });
     var msg = el('textarea', { id: 'message', rows: '3', maxlength: '1000', placeholder: 'A note for ' + (coupleNames() || 'the couple') });
     msg.value = (prev && prev.message) || '';
     var status = el('p', { class: 'form-status', role: 'status', 'aria-live': 'polite' });
     var submit = el('button', { type: 'submit', form: 'rsvp-response-form', class: 'btn btn-wide', text: prev ? 'Update RSVP' : 'Submit' });
     var form = el('form', { id: 'rsvp-response-form', class: 'rsvp-form', novalidate: true, onsubmit: onSubmit }, rows.concat([
-      el('div', { class: 'field' }, [el('label', { for: 'email', class: 'field-label' }, ['Email ', el('span', { class: 'optional', text: '(optional — we’ll email you a confirmation)' })]), email]),
+      el('div', { class: 'field' }, [el('label', { for: 'email', class: 'field-label' }, ['Email ', el('span', { class: 'optional', text: '(optional — we’ll email you a confirmation)' })]), email, emailError]),
       el('div', { class: 'field' }, [el('label', { for: 'message', class: 'field-label' }, ['Message ', el('span', { class: 'optional', text: '(optional)' })]), msg]),
     ]));
 
+    function markInvalid(inputs, error, invalid) {
+      error.hidden = !invalid;
+      inputs.forEach(function (input) {
+        if (invalid) {
+          input.setAttribute('aria-invalid', 'true');
+          input.setAttribute('aria-describedby', error.id);
+        } else {
+          input.removeAttribute('aria-invalid');
+          input.removeAttribute('aria-describedby');
+        }
+      });
+    }
+    function validEmail(value) { return !value || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value); }
+    function updateValidationSummary() {
+      var message = form.querySelector('.guest.needs') ? 'Choose a response for each guest.' :
+        (!emailError.hidden ? 'Check your email address.' : '');
+      status.textContent = message;
+      status.className = message ? 'form-status alert' : 'form-status';
+    }
+    rows.forEach(function (row) {
+      row.addEventListener('change', function () {
+        if (!row.classList.contains('needs')) return;
+        row.classList.remove('needs');
+        markInvalid(row.querySelectorAll('input'), row.querySelector('.field-error'), false);
+        updateValidationSummary();
+      });
+    });
+    email.addEventListener('input', function () {
+      if (emailError.hidden || !validEmail(email.value.trim())) return;
+      markInvalid([email], emailError, false);
+      updateValidationSummary();
+    });
+
     function onSubmit(e) {
       e.preventDefault();
+      if (submit.disabled) return;
       status.textContent = ''; status.className = 'form-status';
-      var guests = [], missing = false;
+      var guests = [];
       rows.forEach(function (row) {
         var picked = row.querySelector('input[type=radio]:checked');
         row.classList.toggle('needs', !picked);
-        if (!picked) missing = true;
+        markInvalid(row.querySelectorAll('input'), row.querySelector('.field-error'), !picked);
         guests.push({ attending: picked ? picked.value : '' });
       });
-      if (missing) return fail('Please choose an answer for everyone.');
       var em = email.value.trim();
-      if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return fail('That email address doesn’t look right.');
+      markInvalid([email], emailError, !validEmail(em));
+      var firstInvalid = form.querySelector('[aria-invalid="true"]');
+      if (firstInvalid) {
+        updateValidationSummary();
+        firstInvalid.focus({ preventScroll: true });
+        firstInvalid.closest('.guest, .field').scrollIntoView({ block: 'nearest' });
+        return;
+      }
       submit.disabled = true; submit.textContent = 'Sending…';
       API.rsvp({ code: inv.code, guests: guests, email: em, message: msg.value.trim() }).then(function (res) {
         if (!res.ok) {
