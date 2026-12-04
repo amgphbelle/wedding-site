@@ -135,7 +135,33 @@
       var picked = false;
       input.addEventListener('focus', function () { if (!picked) { picked = true; input.select(); } });   // easy to fix or type over
     }
-    var form = el('form', { class: 'code-form', onsubmit: function (e) { e.preventDefault(); var c = input.value.trim(); if (c) load(c, true); } }, [
+    var alert = el('p', { id: 'code-error', class: 'alert', role: 'alert', hidden: !badCode && !message });
+    if (badCode) {
+      alert.append('We couldn’t find the code ', el('strong', { class: 'bad-code' + (shown.length > 12 ? ' long' : ''), text: shown }), '. Please check it against your invitation.');
+      input.setAttribute('aria-describedby', 'code-help code-error');
+    } else if (message) {
+      alert.textContent = message;
+    }
+    var missingCode = false;
+    input.addEventListener('input', function () {
+      if (!missingCode || !input.value.trim()) return;
+      missingCode = false;
+      alert.hidden = true;
+      alert.textContent = '';
+      input.removeAttribute('aria-invalid');
+      input.setAttribute('aria-describedby', 'code-help');
+    });
+    var form = el('form', { class: 'code-form', onsubmit: function (e) {
+      e.preventDefault();
+      var code = input.value.trim();
+      if (code) { load(code, true); return; }
+      missingCode = true;
+      input.setAttribute('aria-invalid', 'true');
+      input.setAttribute('aria-describedby', 'code-help code-error');
+      alert.hidden = false;
+      alert.textContent = 'Please enter your invitation code.';
+      input.focus();
+    } }, [
       el('label', { for: 'code', class: 'field-label', text: 'Invitation code' }),
       el('div', { class: 'code-row' }, [input]),
       el('button', { type: 'submit', class: 'btn rsvp-continue', text: 'Submit' })
@@ -143,8 +169,7 @@
     show([
       el('h2', { class: 'section-title', text: 'RSVP' }),
       el('p', { id: 'code-help', class: 'lead', text: 'Please open the personal link we sent you, or enter the invitation code from it.' }),
-      badCode ? el('p', { class: 'alert', role: 'alert' }, ['We couldn’t find the code ', el('strong', { class: 'bad-code' + (shown.length > 12 ? ' long' : ''), text: shown }), '. Please check it against your invitation.'])
-        : message ? el('p', { class: 'alert', role: 'alert', text: message }) : null,
+      alert,
       form
     ]);
     if (badCode && focus) { input.focus(); input.select(); }
