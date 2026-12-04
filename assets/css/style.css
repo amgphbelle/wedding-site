@@ -296,7 +296,8 @@ main { padding: 0 16px 48px; }
 
 /* fields */
 .field { margin: 22px 0 0; text-align: left; }
-.rsvp-form .field { font-family: 'Quattrocento', var(--serif); }
+#rsvp-card:has(#code[aria-invalid="true"]) :is(#code-help, .alert) { font-family: 'EB Garamond', var(--serif); }
+.rsvp-form .field, .code-form:has(#code[aria-invalid="true"]) { font-family: 'Quattrocento', var(--serif); }
 .field-label { display: block; font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: var(--burgundy); margin-bottom: 6px; }
 .optional { text-transform: none; letter-spacing: 0; color: var(--muted); font-size: 15px; }
 input[type=text], input[type=email], textarea {
@@ -304,7 +305,7 @@ input[type=text], input[type=email], textarea {
   background: rgba(255, 255, 255, .75); border: 1px solid rgba(126, 16, 32, .25); border-radius: 2px; padding: 10px 12px;
   transition: border-color .2s, box-shadow .2s;
 }
-.rsvp-form input[type=email], .rsvp-form textarea { font-size: 17px; }
+.rsvp-form input[type=email], .rsvp-form textarea, .code-form #code[aria-invalid="true"] { font-size: 17px; }
 input:focus, textarea:focus { outline: none; border-color: var(--burgundy); box-shadow: 0 0 0 3px rgba(126, 16, 32, .12); }
 textarea { resize: vertical; min-height: 88px; }
 
@@ -315,13 +316,15 @@ textarea { resize: vertical; min-height: 88px; }
 .guest.needs .guest-name { color: #A3242F; }
 .guest.needs .choice span, .rsvp-form input[type=email][aria-invalid="true"] { border-color: #A3242F; }
 .guest-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-.guest-name { font-family: 'Quattrocento', var(--serif); font-weight: 700; font-size: 18px; line-height: 1.3; letter-spacing: .07em; text-transform: uppercase; text-wrap: balance; color: var(--burgundy); }
+.guest-name, .answers-compact .answer-name { font-family: 'Quattrocento', var(--serif); font-weight: 700; font-size: 18px; line-height: 1.3; letter-spacing: .07em; text-transform: uppercase; text-wrap: balance; color: var(--burgundy); }
 .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .choice { position: relative; }
 .choice input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.choice span, .answers-compact .answer-val {
+  font-family: 'Quattrocento', var(--serif); font-size: 17px; letter-spacing: .04em; text-transform: uppercase;
+}
 .choice span {
-  display: block; text-align: center; padding: 10px 8px; font-size: 17px; letter-spacing: .04em;
-  font-family: 'Quattrocento', var(--serif); text-transform: uppercase;
+  display: block; text-align: center; padding: 10px 8px;
   border: 1px solid rgba(126, 16, 32, .35); color: var(--burgundy); background: rgba(255, 255, 255, .7);
   transition: background .2s, color .2s, border-color .2s;
 }
@@ -354,7 +357,9 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
 .party-small { font-size: clamp(32px, 6vw, 42px); margin-bottom: 10px; }
 .answers-compact { list-style: none; padding: 0; margin: 6px auto 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .answers-compact li { display: inline-flex; gap: 8px; align-items: baseline; padding: 6px 14px; border: 1px solid rgba(196, 154, 99, .5); background: rgba(255,255,255,.6); }
-.answers-compact .answer-val { font-size: 14px; letter-spacing: .12em; text-transform: uppercase; }
+.card-title.script.rsvp-thanks-title { font-family: 'CampanaScript', var(--script); font-size: 60px; }
+.rsvp-thanks-lead, .rsvp-thanks-deadline { font-family: 'EB Garamond', var(--serif); }
+.rsvp-thanks-lead { font-style: italic; }
 /* the secondary action on the answered card: a pill, but ghosted so it never competes with RSVP NOW */
 .btn-change {
   display: inline-flex; align-items: center; justify-content: center;
@@ -419,7 +424,6 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
 /* summary */
 .answers { list-style: none; padding: 0; margin: 0 auto; max-width: 420px; text-align: left; }
 .answers li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid rgba(196, 154, 99, .35); }
-.answer-name { font-weight: 600; }
 .is-yes .answer-val { color: var(--burgundy); }
 .is-no .answer-val { color: var(--muted); }
 .note { margin: 20px auto 0; max-width: 420px; font-style: italic; color: var(--ink); }
