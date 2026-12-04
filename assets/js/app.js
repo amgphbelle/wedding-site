@@ -102,9 +102,6 @@
     });
   }
 
-  function ornament() {
-    return el('div', { class: 'ornament', 'aria-hidden': 'true' }, [el('span'), el('i', { text: '✦' }), el('span')]);
-  }
   function linkify(text) {
     var frag = document.createDocumentFragment(), re = /(https?:\/\/[^\s]+)/g, last = 0, m;
     text = String(text || '');
@@ -381,9 +378,9 @@
 
   function renderError(message, title) {
     show([
-      el('h2', { class: 'card-title', text: title || 'Something went wrong' }), ornament(),
-      el('p', { class: 'lead', text: typeof message === 'string' ? message : 'We couldn’t reach our RSVP service. Please check your connection and try again.' }),
-      el('div', { class: 'actions' }, [el('button', { type: 'button', class: 'btn', text: 'Try again', onclick: function () { load(state.code); } })])
+      el('h2', { class: 'card-title rsvp-error-title', text: title || 'Something went wrong' }),
+      el('p', { class: 'lead rsvp-error-lead', text: typeof message === 'string' ? message : 'We couldn’t reach our RSVP service. Please check your connection and try again.' }),
+      el('button', { type: 'button', class: 'btn rsvp-continue', text: 'Try again', onclick: function () { load(state.code); } })
     ]);
   }
 
