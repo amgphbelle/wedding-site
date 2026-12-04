@@ -222,7 +222,8 @@
     }
     function validEmail(value) { return !value || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value); }
     function updateValidationSummary() {
-      var message = form.querySelector('.guest.needs') ? 'Choose a response for each guest.' :
+      var missing = form.querySelectorAll('.guest.needs').length;
+      var message = missing ? 'Choose a response for ' + missing + (missing === 1 ? ' guest.' : ' guests.') :
         (!emailError.hidden ? 'Check your email address.' : '');
       status.textContent = message;
       status.className = message ? 'form-status alert' : 'form-status';
