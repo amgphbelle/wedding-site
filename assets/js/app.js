@@ -141,7 +141,7 @@
       el('button', { type: 'submit', class: 'btn rsvp-continue', text: 'Submit' })
     ]);
     show([
-      el('h2', { class: 'section-title', text: 'RSVP' }), ornament(),
+      el('h2', { class: 'section-title', text: 'RSVP' }), badCode ? null : ornament(),
       el('p', { id: 'code-help', class: 'lead', text: 'Please open the personal link we sent you, or enter the invitation code from it.' }),
       badCode ? el('p', { class: 'alert', role: 'alert' }, ['We couldn’t find the code ', el('strong', { class: 'bad-code' + (shown.length > 12 ? ' long' : ''), text: shown }), '. Please check it against your invitation.'])
         : message ? el('p', { class: 'alert', role: 'alert', text: message }) : null,
@@ -296,7 +296,7 @@
 
   // Shown in the modal after a reply is saved. The page itself no longer keeps an RSVP card.
   function renderThanks(opts) {
-    var d = state.data, inv = d.invite, r = d.response;
+    var r = state.data.response;
     var yes = r.guests.some(function (g) { return g.attending === 'yes'; });
     var chips = el('ul', { class: 'answers-compact' }, r.guests.map(function (g) {
       return el('li', { class: g.attending === 'yes' ? 'is-yes' : 'is-no' }, [
@@ -305,9 +305,8 @@
       ]);
     }));
     var nodes = [
-      el('p', { class: 'eyebrow', text: inv.party }),
-      el('h2', { class: 'card-title script', text: 'Thank you!' }),
-      el('p', { class: 'lead', text: yes ? 'We can’t wait to celebrate with you.' : 'We’ll miss you, and we’re grateful you let us know.' }),
+      el('h2', { class: 'card-title script rsvp-thanks-title', text: 'Thank you!' }),
+      el('p', { class: 'lead rsvp-thanks-lead', text: yes ? 'We can’t wait to celebrate with you.' : 'We’ll miss you, and we’re grateful you let us know.' }),
       chips
     ];
     if (r.message) nodes.push(el('blockquote', { class: 'note' }, [multiline(r.message)]));
@@ -319,7 +318,7 @@
         ' folder and mark it “Not spam”.'
       ]));
     }
-    nodes.push(el('p', { class: 'small muted', text: 'You can change your response until ' + currentDeadline() + '.' }));
+    nodes.push(el('p', { class: 'small muted rsvp-thanks-deadline', text: 'You can change your response until ' + currentDeadline() + '.' }));
     show.intoModal = true;
     show(nodes);
     show.intoModal = false;
