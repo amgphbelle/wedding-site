@@ -298,7 +298,7 @@ html.splash-on #rsvp-card { visibility: hidden; animation: none; }
 
 /* fields */
 .field { margin: 22px 0 0; text-align: left; }
-#rsvp-card:has(.code-form) :is(#code-help, .alert) { font-family: 'EB Garamond', var(--serif); }
+#code-help { font-family: 'EB Garamond', var(--serif); }
 .rsvp-form .field, .code-form { font-family: 'Quattrocento', var(--serif); }
 .field-label { display: block; font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: var(--burgundy); margin-bottom: 6px; }
 .optional { text-transform: none; letter-spacing: 0; color: var(--muted); font-size: 15px; }
@@ -348,7 +348,7 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
 .btn-ghost:hover { background: rgba(126, 16, 32, .07); }
 .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; }
 .form-status { min-height: 1.4em; margin: 16px 0 0; text-align: center; }
-.rsvp-form .field-error, .modal-footer .form-status.alert {
+.rsvp-form .field-error, .modal-footer .form-status.alert, #code-error {
   font-family: 'Quattrocento', var(--serif); font-size: 17px; font-weight: 700; line-height: 1.4;
   color: #8B1E2C; background: #FAE8EB; border-left: 3px solid currentColor; padding: 6px 10px;
 }
