@@ -141,8 +141,8 @@ html.splash-on .splash.sealed { cursor: default; }
   font-display: swap;
 }
 .names .amp {
-  display: inline-block; margin-left: .06em; vertical-align: baseline;
-  font-family: 'SnellBT', var(--script); font-size: clamp(56px, 8vw, 108px); line-height: 1;
+  display: inline-block; margin-left: .22em; vertical-align: baseline;
+  font-family: 'SnellBT', var(--script); font-style: italic; font-size: clamp(56px, 8vw, 108px); line-height: 1;
 }
 .names .name-2 { display: block; margin-top: -.08em; padding-left: .25em; }
 .invite-line {
