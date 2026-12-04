@@ -513,7 +513,7 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
 }
 .venue-map:hover { background: var(--burgundy-deep); }
 
-.venue-caption { margin: 12px 0 0; color: var(--burgundy); text-transform: uppercase; font-family: 'Quattrocento', var(--serif); font-size: 18px; letter-spacing: .08em; line-height: 1.25; }
+.venue-caption { margin: 12px 0 0; color: var(--burgundy); text-transform: uppercase; font-family: 'Quattrocento', var(--serif); font-size: 18px; font-weight: 700; letter-spacing: .08em; line-height: 1.25; }
 .photo.is-missing + .venue-caption { display: none; }
 .venue-caption + .venue-map { margin-top: 12px; }
 /* two pictures: the small one under the address, lined up with the big one */
