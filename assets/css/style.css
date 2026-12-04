@@ -140,6 +140,20 @@ html.splash-on .splash.sealed { cursor: default; }
   font-style: normal;
   font-display: swap;
 }
+@font-face {
+  font-family: 'Snell Roundhand Bold Script';
+  src: url('../fonts/SnellRoundhand-BoldScript.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Snell Roundhand Black Script';
+  src: url('../fonts/SnellRoundhand-BlackScript.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 .names .amp {
   display: inline-block; margin-left: .22em; vertical-align: baseline;
   font-family: 'SnellBT', var(--script); font-style: italic; font-size: clamp(56px, 8vw, 108px); line-height: 1;
@@ -218,7 +232,7 @@ main { padding: 0 16px 48px; }
 @media (max-width: 760px) {
   .venue-title, .ent-title, .attire-title, .gifts-title, .other-details-title, .reminders-title { font-size: 88px; }
   .section-nav { padding: 0; overflow: visible; background: transparent; border-bottom: 0; backdrop-filter: none; }
-  .nav-toggle { display: inline-flex; align-items: center; gap: 8px; margin: 6px 12px; padding: 9px 12px; background: var(--burgundy); color: #FFF7F4; border: 1px solid var(--burgundy); font-family: 'Copse', var(--serif); font-size: 14px; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+  .nav-toggle { display: inline-flex; align-items: center; gap: 8px; margin: 6px 12px; padding: 9px 12px; background: var(--burgundy); color: #FFF7F4; border: 1px solid var(--burgundy); font-family: 'Quattrocento', var(--serif); font-size: 14px; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
   .section-nav-menu { display: none; position: absolute; left: 0; right: 0; top: 100%; z-index: 1; flex-direction: column; gap: 4px; max-height: 70vh; overflow-y: auto; padding: 10px 12px; background: rgba(245, 240, 240, .98); border-bottom: 1px solid rgba(196, 154, 99, .35); box-shadow: 0 12px 24px -18px rgba(126, 16, 32, .35); }
   .section-nav-menu.is-open { display: flex; }
   .section-nav-menu .nav-link { width: 100%; text-align: left; padding: 12px 11px; font-size: 14px; letter-spacing: .05em; }
@@ -499,7 +513,7 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
 }
 .venue-map:hover { background: var(--burgundy-deep); }
 
-.venue-caption { margin: 12px 0 0; color: var(--burgundy); text-transform: uppercase; font-family: 'Copse', var(--serif); font-size: 18px; letter-spacing: .08em; line-height: 1.25; }
+.venue-caption { margin: 12px 0 0; color: var(--burgundy); text-transform: uppercase; font-family: 'Quattrocento', var(--serif); font-size: 18px; letter-spacing: .08em; line-height: 1.25; }
 .photo.is-missing + .venue-caption { display: none; }
 .venue-caption + .venue-map { margin-top: 12px; }
 /* two pictures: the small one under the address, lined up with the big one */
@@ -608,7 +622,7 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
 .other-details { margin: 72px calc((100% - min(920px, 100vw - 64px)) / 2) 0; text-align: left; }
 .other-details-title { margin: 0 0 30px; font-family: 'Maratre', var(--script); font-weight: 400; font-size: clamp(80px, 11vw, 140px); line-height: 1.1; color: var(--burgundy); text-wrap: balance; }
 .other-details-item + .other-details-item { margin-top: 26px; }
-.other-details-item h4 { margin: 0 0 8px; font-family: 'Copse', var(--serif); font-weight: 600; font-size: clamp(18px, 1.6vw, 20px); line-height: 1.3; letter-spacing: .08em; text-transform: uppercase; color: var(--burgundy); }
+.other-details-item h4 { margin: 0 0 8px; font-family: 'Quattrocento', var(--serif); font-weight: 600; font-size: clamp(18px, 1.6vw, 20px); line-height: 1.3; letter-spacing: .08em; text-transform: uppercase; color: var(--burgundy); }
 .other-details-item p { margin: 0; font-family: 'Quattrocento', var(--serif); font-weight: 400; font-size: clamp(16px, 1.5vw, 18px); line-height: 1.6; letter-spacing: .045em; color: var(--coral); }
 
 @media (max-width: 760px) {
