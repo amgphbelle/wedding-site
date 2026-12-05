@@ -354,6 +354,8 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
 .party-small { font-size: clamp(32px, 6vw, 42px); margin-bottom: 10px; }
 .answers-compact { list-style: none; padding: 0; margin: 6px auto 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .answers-compact li { display: inline-flex; gap: 8px; align-items: baseline; padding: 6px 14px; border: 1px solid rgba(196, 154, 99, .5); background: rgba(255,255,255,.6); }
+.answers-stacked { flex-direction: column; align-items: center; }
+.answers-stacked li { max-width: 100%; flex-wrap: wrap; justify-content: center; }
 .card-title.script.rsvp-thanks-title { font-family: 'CampanaScript', var(--script); font-size: 60px; }
 .rsvp-thanks-lead, .rsvp-thanks-deadline { font-family: 'EB Garamond', var(--serif); }
 .rsvp-thanks-lead { font-style: italic; }
