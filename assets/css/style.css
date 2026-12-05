@@ -343,10 +343,12 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
 .btn-ghost:hover { background: rgba(126, 16, 32, .07); }
 .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; }
 .form-status { min-height: 1.4em; margin: 16px 0 0; text-align: center; }
-.rsvp-form .field-error, .modal-footer .form-status.alert, #code-error {
+.rsvp-form .field-error, .modal-footer .form-status.alert, .modal-footer .form-status-confirmed, #code-error {
   font-family: 'Quattrocento', var(--serif); font-size: 17px; font-weight: 700; line-height: 1.4;
-  color: #8B1E2C; background: #FAE8EB; border-left: 3px solid currentColor; padding: 6px 10px;
+  border-left: 3px solid currentColor; padding: 6px 10px;
 }
+.rsvp-form .field-error, .modal-footer .form-status.alert, #code-error { color: #8B1E2C; background: #FAE8EB; }
+.modal-footer .form-status-confirmed { color: #31523D; background: #E8F0E9; }
 .rsvp-form .field-error { margin: 6px 0 0; }
 
 /* compact RSVP summary (after replying) */
