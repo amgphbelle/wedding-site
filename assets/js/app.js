@@ -366,7 +366,7 @@
         if (res.closed) state.data.closed = true;
         state.data.response = res.response;
         clearInviteCard();
-        renderThanks({ emailSent: res.emailSent, readOnly: !!res.closed });
+        renderThanks({ emailSent: res.emailSent, emailQueued: res.emailQueued, readOnly: !!res.closed });
         updateFloat();
       }, function () {
         setSending(false);
@@ -414,10 +414,11 @@
       chips
     ];
     if (r.message) nodes.push(el('blockquote', { class: 'note' }, [multiline(r.message)]));
-    if (opts.emailSent) {
+    if (opts.emailSent || opts.emailQueued) {
       var from = coupleNames() || 'us';
       nodes.push(el('p', { class: 'small email-note' }, [
-        'A confirmation from ' + from + ' is on its way to ', el('strong', { text: r.email }), '. ',
+        opts.emailQueued ? 'We’ll send a confirmation to ' : 'A confirmation from ' + from + ' is on its way to ',
+        el('strong', { text: r.email }), opts.emailQueued ? ' shortly. ' : '. ',
         'If it’s not in your inbox in a few minutes, please check your ', el('strong', { text: 'Spam' }), ' or ', el('strong', { text: 'Promotions' }),
         ' folder and mark it “Not spam”.'
       ]));
