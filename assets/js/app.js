@@ -13,7 +13,7 @@
   var modalPanelEl = modalEl ? modalEl.querySelector('.modal-panel') : null;
   var modalBodyEl = document.getElementById('rsvp-modal-body');
   var modalCloseEl = document.getElementById('rsvp-modal-close');
-  var state = { code: '', data: null, rsvpSaving: false, rsvpAttempt: null };
+  var state = { code: '', data: null, rsvpSaving: false, rsvpAttempt: null, rsvpFailedForm: null };
 
   /* ---------- tiny DOM helpers (all guest text goes in as text, never as HTML) ---------- */
   function el(tag, attrs, kids) {
@@ -202,7 +202,7 @@
   }
 
   function renderForm(openNow) {
-    if (state.rsvpSaving) {
+    if (state.rsvpSaving || (state.rsvpFailedForm && modalBodyEl && modalBodyEl.contains(state.rsvpFailedForm))) {
       if (openNow) openModal();
       return;
     }
@@ -309,6 +309,7 @@
           guests.every(function (guest, i) { return answers[i] && guest.attending === answers[i].attending; })) {
         status.className = 'form-status form-status-confirmed';
         status.textContent = noChangesMessage;
+        state.rsvpFailedForm = null;
         return;
       }
       setSending(true);
@@ -345,6 +346,7 @@
           return fail(errorText(res.error));
         }
         state.rsvpAttempt = null;
+        state.rsvpFailedForm = null;
         if (res.closed) state.data.closed = true;
         state.data.response = res.response;
         state.data.details = res.details || state.data.details;
@@ -357,7 +359,12 @@
         saveUnconfirmed();
       }).finally(refreshRsvpDeadline);
     }
-    function fail(t) { status.textContent = t; status.className = 'form-status alert'; return false; }
+    function fail(t) {
+      if (!state.data.closed) state.rsvpFailedForm = form;
+      status.textContent = t;
+      status.className = 'form-status alert';
+      return false;
+    }
 
     var singleGuest = inv.guests.length === 1;
     var seatNote = singleGuest ? 'Our celebration is intimate, so we’ve reserved one seat for you.' : d.seatNote;
@@ -1041,6 +1048,7 @@
   function load(code, typed) {
     clearTimeout(rsvpDeadlineTimer);
     rsvpDeadlineAt = null;
+    state.rsvpFailedForm = null;
     state.code = String(code || '').trim();
     renderLoading();
     API.invite(state.code).then(function (res) {
