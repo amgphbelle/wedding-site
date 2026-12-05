@@ -265,12 +265,14 @@ html.splash-on #rsvp-card { visibility: hidden; animation: none; }
 .rsvp-deadline { font-weight: 700; color: var(--burgundy); font-size: 1.1em; }
 .seat-card {
   display: inline-flex; align-items: center; gap: 18px; margin: 2px auto 14px; padding: 10px 26px 10px 22px;
-  border: 1px solid var(--gold-deep); outline: 1px solid rgba(196, 154, 99, .4); outline-offset: 4px;
-  background: #F3E2E5; color: var(--burgundy);
+  border: 2px solid #B77B29; border-radius: 14px;
+  background: radial-gradient(ellipse at center, #FFF6EF, #F6E4D9);
+  box-shadow: inset 0 0 0 1px #FFE4A3, inset 0 0 0 6px #730C21, inset 0 0 0 8px #E6BD67;
+  color: var(--burgundy);
 }
 .seat-num { font-family: 'EB Garamond', var(--serif); font-weight: 600; font-size: 64px; line-height: 1; padding-right: 18px; border-right: 1px solid var(--gold-line); align-self: center; vertical-align: middle; }
 .seat-text { font-family: 'Quattrocento', var(--serif); text-align: left; font-size: 16px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; line-height: 1.45; }
-.seat-card-small { gap: 12px; padding: 6px 18px 6px 14px; margin: 4px auto 12px; outline-offset: 3px; }
+.seat-card-small { gap: 12px; padding: 10px 18px 10px 14px; margin: 4px auto 12px; }
 .seat-card-small .seat-num { font-size: 40px; padding-right: 12px; }
 .seat-card-small .seat-text { font-size: 13px; }
 .seat-note { margin: 0 auto 14px; max-width: 28em; font-family: 'EB Garamond', var(--serif); font-style: italic; color: var(--ink); }
