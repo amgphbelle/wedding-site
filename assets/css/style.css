@@ -270,6 +270,7 @@ html.splash-on #rsvp-card { visibility: hidden; animation: none; }
 }
 .seat-num { font-family: 'EB Garamond', var(--serif); font-weight: 600; font-size: 64px; line-height: 1; padding-right: 18px; border-right: 1px solid var(--gold-line); align-self: center; vertical-align: middle; }
 .seat-text { font-family: 'Quattrocento', var(--serif); text-align: left; font-size: 16px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; line-height: 1.45; }
+.seat-honor { font-family: 'EB Garamond', var(--serif); font-style: italic; font-weight: 400; letter-spacing: normal; text-transform: none; }
 .seat-card-small { gap: 12px; padding: 6px 18px 6px 14px; margin: 4px auto 12px; outline-offset: 3px; }
 .seat-card-small .seat-num { font-size: 40px; padding-right: 12px; }
 .seat-card-small .seat-text { font-size: 13px; }
