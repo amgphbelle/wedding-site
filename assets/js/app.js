@@ -287,11 +287,11 @@
       if (state.data.closed || state.rsvpSaving || submit.disabled) return;
       status.textContent = ''; status.className = 'form-status';
       var guests = [];
-      rows.forEach(function (row) {
+      rows.forEach(function (row, i) {
         var picked = row.querySelector('input[type=radio]:checked');
         row.classList.toggle('needs', !picked);
         markInvalid(row.querySelectorAll('input'), row.querySelector('.field-error'), !picked);
-        guests.push({ attending: picked ? picked.value : '' });
+        guests.push({ name: inv.guests[i].name, attending: picked ? picked.value : '' });
       });
       var em = email.value.trim();
       markInvalid([email], emailError, !validEmail(em));
@@ -1073,7 +1073,7 @@
         return;
       }
       showCouple(res.couple);
-      heroPhoto(res.hero).then(function () {
+      waitForHeroPhoto(res.hero).then(function () {
         splashReady(true);
         remember(state.code);
         if (!/[?&]preview=1/.test(location.search) && API.visit) API.visit(state.code);   // background; previews from the dashboard aren't counted
@@ -1099,6 +1099,7 @@
   function errorText(code) {
     return ({
       incomplete: 'Please choose an answer for everyone.',
+      guest_list_changed: 'Your invitation’s guest list has changed. Please reload the page and choose each guest’s response again.',
       bad_email: 'That email address doesn’t look right.',
       busy: 'Our RSVP page is taking a short break. Please try again in about 10 minutes.',
       not_found: 'This invitation code is no longer valid.'
@@ -1112,7 +1113,19 @@
   /* ---------- names, date and place (only once a code checks out) ---------- */
   var DEFAULT_TITLE = document.title;
   function setText(id, t) { var n = document.getElementById(id); if (n) n.textContent = t || ''; }
-  var currentHero = null, heroPhotoRequest = 0;
+  var currentHero = null, heroPhotoRequest = 0, heroPhotoTimedOut = false;
+  function waitForHeroPhoto(hero) {
+    heroPhotoTimedOut = false;
+    var timer;
+    var timeout = new Promise(function (resolve) {
+      timer = setTimeout(function () {
+        heroPhotoTimedOut = true;
+        resolve(false);
+      }, 10000);
+    });
+    return Promise.race([heroPhoto(hero).catch(function () { return false; }), timeout])
+      .finally(function () { clearTimeout(timer); });
+  }
   if (heroEl && window.ResizeObserver) {
     var heroText = heroEl.querySelector('.hero-text');
     var heroTextObserver = new ResizeObserver(function () {
@@ -1146,6 +1159,7 @@
         var img = el('img', { class: 'hero-photo', alt: '', 'aria-hidden': 'true' });
         img.onload = function () {
           if (request !== heroPhotoRequest) { resolve(false); return; }
+          if (!previous && heroPhotoTimedOut && !splash) img.classList.add('hero-photo-late');
           if (previous) previous.replaceWith(img);
           else heroEl.insertBefore(img, heroEl.firstChild);
           heroEl.classList.add('has-photo');

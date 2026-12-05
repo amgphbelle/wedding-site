@@ -75,8 +75,10 @@
     rsvp: function (p) {
       var s = load(), inv = find(s, p.code);
       if (!inv) return later({ ok: false, error: 'not_found' });
-      var given = p.guests || [];
-      if (given.length !== inv.guests.length) return later({ ok: false, error: 'bad_request' });
+      var given = Array.isArray(p.guests) ? p.guests : [];
+      if (given.length !== inv.guests.length || inv.guests.some(function (name, i) {
+        return !given[i] || given[i].name !== name;
+      })) return later({ ok: false, error: 'guest_list_changed' });
       var guests = [];
       for (var i = 0; i < inv.guests.length; i++) {
         var a = String((given[i] || {}).attending || '');
