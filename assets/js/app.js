@@ -13,7 +13,7 @@
   var modalPanelEl = modalEl ? modalEl.querySelector('.modal-panel') : null;
   var modalBodyEl = document.getElementById('rsvp-modal-body');
   var modalCloseEl = document.getElementById('rsvp-modal-close');
-  var state = { code: '', data: null };
+  var state = { code: '', data: null, rsvpSaving: false };
 
   /* ---------- tiny DOM helpers (all guest text goes in as text, never as HTML) ---------- */
   function el(tag, attrs, kids) {
@@ -202,6 +202,10 @@
   }
 
   function renderForm(openNow) {
+    if (state.rsvpSaving) {
+      if (openNow) openModal();
+      return;
+    }
     var d = state.data, inv = d.invite, prev = d.response, answers = matchAnswers(inv, prev);
     var rows = inv.guests.map(function (g, i) {
       var a = answers[i] || {}, group = 'g' + i;
@@ -266,7 +270,7 @@
 
     function onSubmit(e) {
       e.preventDefault();
-      if (submit.disabled) return;
+      if (state.rsvpSaving || submit.disabled) return;
       status.textContent = ''; status.className = 'form-status';
       var guests = [];
       rows.forEach(function (row) {
@@ -284,11 +288,13 @@
         firstInvalid.closest('.guest, .field').scrollIntoView({ block: 'nearest' });
         return;
       }
+      state.rsvpSaving = true;
       submit.disabled = true; submit.textContent = 'Sending…';
       function saveUnconfirmed() {
         return fail('We couldn’t confirm whether your RSVP was saved. Please check your connection and try again.');
       }
       API.rsvp({ code: inv.code, guests: guests, email: em, message: msg.value.trim() }).then(function (res) {
+        state.rsvpSaving = false;
         if (!res.ok) {
           submit.disabled = false; submit.textContent = prev ? 'Update RSVP' : 'Submit';
           if (res.error === 'closed') { state.data.closed = true; updateFloat(); return fail('The RSVP deadline has passed. If you’d still like to reply, please contact us directly.'); }
@@ -306,6 +312,7 @@
         updateFloat();
         if (state.data.details) renderDetails(state.data.details);
       }, function () {
+        state.rsvpSaving = false;
         submit.disabled = false; submit.textContent = prev ? 'Update RSVP' : 'Submit';
         saveUnconfirmed();
       });
