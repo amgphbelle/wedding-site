@@ -105,7 +105,7 @@ html.splash-on .splash.sealed { cursor: default; }
   cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .envelope-seal img { display: block; width: 100%; height: auto; filter: drop-shadow(0 3px 4px rgba(70, 8, 16, .4)); animation: seal-beckon 2.4s ease-in-out 1.4s infinite; }
-.envelope-hint { margin: 30px 0 0; color: var(--burgundy); font-family: 'CampanaScript', 'Parisienne', 'Snell Roundhand', cursive; font-weight: 400; font-size: clamp(36px, 6vw, 44px); line-height: 1.2; text-align: center; }
+.envelope-hint { margin: 30px 0 0; color: var(--burgundy); font-family: 'Snell Roundhand Bold Script', 'Parisienne', 'Snell Roundhand', cursive; font-weight: 400; font-size: clamp(36px, 6vw, 44px); line-height: 1.2; text-align: center; }
 .envelope-hint-tap, .envelope-hint-click { display: none; }
 @media (pointer: coarse) {
   .envelope-hint-default { display: none; }
