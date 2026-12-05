@@ -370,6 +370,8 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
 .rsvp-thanks-lead, .rsvp-thanks-deadline, #rsvp-modal-body .note, #rsvp-modal-body .email-note {
   font-family: 'EB Garamond', var(--serif);
 }
+#rsvp-modal-body:has(.rsvp-confirmation-title) .note { font-size: 22px; }
+.rsvp-thanks-deadline, #rsvp-modal-body .email-note { font-size: 19px; }
 .rsvp-thanks-lead { font-style: italic; }
 .card-title.rsvp-error-title { font-family: 'Quattrocento', var(--serif); font-weight: 700; }
 .rsvp-error-lead { font-family: 'EB Garamond', var(--serif); }
