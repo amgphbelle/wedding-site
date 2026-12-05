@@ -266,7 +266,7 @@ html.splash-on #rsvp-card { visibility: hidden; animation: none; }
 .seat-card {
   display: inline-flex; align-items: center; gap: 18px; margin: 2px auto 14px; padding: 10px 26px 10px 22px;
   border: 1px solid var(--gold-deep); outline: 1px solid rgba(196, 154, 99, .4); outline-offset: 4px;
-  background: rgba(255, 255, 255, .72); color: var(--burgundy);
+  background: #F5E7D4; color: var(--burgundy);
 }
 .seat-num { font-family: 'EB Garamond', var(--serif); font-weight: 600; font-size: 64px; line-height: 1; padding-right: 18px; border-right: 1px solid var(--gold-line); align-self: center; vertical-align: middle; }
 .seat-text { font-family: 'Quattrocento', var(--serif); text-align: left; font-size: 16px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; line-height: 1.45; }
@@ -327,7 +327,10 @@ textarea { resize: vertical; min-height: 88px; }
 }
 .choice input:focus-visible + span { outline: 2px solid var(--burgundy); outline-offset: 2px; }
 .choice-yes input:checked + span { background: var(--burgundy); border-color: var(--burgundy); color: #FFF7F4; }
-.choice-no input:checked + span { background: #EFE6E6; border-color: var(--ink); color: var(--ink); }
+.choice-no input:checked + span {
+  background: #E8D8DB; border-color: var(--ink); color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
 
 /* buttons */
 button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius: 0 !important; }
