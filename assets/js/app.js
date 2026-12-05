@@ -342,12 +342,14 @@
 
     var singleGuest = inv.guests.length === 1;
     var seatNote = singleGuest ? 'Our celebration is intimate, so we’ve reserved one seat for you.' : d.seatNote;
+    var deadlineIntro = prev ? 'Your RSVP is saved. You can update your response until ' :
+      (singleGuest ? 'Kindly reply by ' : 'Kindly reply for each guest by ');
     show.intoModal = true;   // the form lives in the modal, opened by the pinned button
     show([
       el('h2', { class: 'section-title', text: 'RSVP' }),
       seatBadge(inv.guests.length),
       seatNote ? el('p', { class: 'seat-note', text: seatNote }) : null,
-      el('p', { class: 'lead rsvp-note' }, [singleGuest ? 'Kindly reply by ' : 'Kindly reply for each guest by ', el('strong', { class: 'rsvp-deadline', text: currentDeadline() }), '.']),
+      el('p', { class: 'lead rsvp-note' }, [deadlineIntro, el('strong', { class: 'rsvp-deadline', text: currentDeadline() }), '.']),
       form
     ], el('div', { class: 'modal-footer' }, [status, submit]));
     show.intoModal = false;
