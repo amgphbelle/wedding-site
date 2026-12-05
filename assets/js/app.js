@@ -235,7 +235,9 @@
       el('div', { class: 'field' }, [el('label', { for: 'message', class: 'field-label' }, ['Message ', el('span', { class: 'optional', text: '(optional)' })]), msg]),
     ]));
     form.addEventListener('input', function () {
-      if (status.textContent === noChangesMessage) status.textContent = '';
+      if (!status.classList.contains('form-status-confirmed')) return;
+      status.textContent = '';
+      status.className = 'form-status';
     });
 
     function markInvalid(inputs, error, invalid) {
@@ -298,6 +300,7 @@
       if (prev && !hasUnconfirmedSave && em === (prev.email || '').trim() &&
           payload.message === (prev.message || '').replace(/\r\n?/g, '\n').trim() &&
           guests.every(function (guest, i) { return answers[i] && guest.attending === answers[i].attending; })) {
+        status.className = 'form-status form-status-confirmed';
         status.textContent = noChangesMessage;
         return;
       }
