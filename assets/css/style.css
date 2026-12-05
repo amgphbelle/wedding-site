@@ -655,13 +655,13 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
 .other-details-title { margin: 0 0 30px; font-family: 'Maratre', var(--script); font-weight: 400; font-size: clamp(80px, 11vw, 140px); line-height: 1.1; color: var(--burgundy); text-wrap: balance; }
 .other-details-item + .other-details-item { margin-top: 26px; }
 .other-details-item h4 { margin: 0 0 8px; font-family: 'Quattrocento', var(--serif); font-weight: 600; font-size: clamp(18px, 1.6vw, 20px); line-height: 1.3; letter-spacing: .08em; text-transform: uppercase; color: var(--burgundy); }
-.other-details-item p { margin: 0; font-family: 'Quattrocento', var(--serif); font-weight: 400; font-size: clamp(16px, 1.5vw, 18px); line-height: 1.6; letter-spacing: .045em; color: var(--coral); }
+.other-details-item p { margin: 0; font-family: 'Quattrocento', var(--serif); font-weight: 400; font-size: clamp(17px, 1.55vw, 19px); line-height: 1.6; letter-spacing: .045em; color: var(--coral); text-align: justify; }
 
 @media (max-width: 760px) {
   .other-details { margin-top: 56px; }
   .other-details-title { margin-bottom: 26px; }
   .other-details-item + .other-details-item { margin-top: 24px; }
-  .other-details-item p { font-size: 16px; line-height: 1.55; letter-spacing: .035em; }
+  .other-details-item p { line-height: 1.55; letter-spacing: .035em; }
 }
 
 /* ---------- reminders ---------- */
@@ -746,12 +746,14 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
   .modal-close:hover { background: #FAE8EB; }
 }
 .modal-close:active { background: #F3D9DF; }
-html.modal-open, html.modal-open body { overflow: hidden; }
+html.modal-open { overflow: hidden; overscroll-behavior: none; scrollbar-gutter: stable; }
+html.modal-open body { position: fixed; inset-inline: 0; top: var(--dialog-scroll-top, 0px); overflow: hidden; }
 @keyframes modal-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .modal-panel { animation: none; } }
 @media (max-width: 760px) {
   /* a floating card, not a sheet flush to the screen edges: a gap on every side, a little extra at the bottom for the home bar */
   .modal { padding: 14px 14px calc(22px + env(safe-area-inset-bottom, 0px)); align-items: flex-end; }
+  .modal:has(.rsvp-confirmation-title) { align-items: center; padding-block: 14px; }
   .modal-panel { width: 100%; max-height: 88dvh; border-radius: 18px; }
 }
 
