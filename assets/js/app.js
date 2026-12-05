@@ -179,10 +179,7 @@
   function seatBadge(n) {
     return el('div', { class: 'seat-card', role: 'note', 'aria-label': n + (n === 1 ? ' seat' : ' seats') + ' reserved in your honor' }, [
       el('span', { class: 'seat-num', 'aria-hidden': 'true', text: String(n) }),
-      el('span', { class: 'seat-text', 'aria-hidden': 'true' }, [
-        n === 1 ? 'Seat reserved' : 'Seats reserved', el('br'),
-        el('span', { class: 'seat-honor', text: 'in your honor' })
-      ])
+      el('span', { class: 'seat-text', 'aria-hidden': 'true' }, [n === 1 ? 'Seat reserved' : 'Seats reserved', el('br'), 'in your honor'])
     ]);
   }
 
