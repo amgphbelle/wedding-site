@@ -270,7 +270,8 @@
 
     function onSubmit(e) {
       e.preventDefault();
-      if (state.rsvpSaving || submit.disabled) return;
+      refreshRsvpDeadline();
+      if (state.data.closed || state.rsvpSaving || submit.disabled) return;
       status.textContent = ''; status.className = 'form-status';
       var guests = [];
       rows.forEach(function (row) {
@@ -335,7 +336,7 @@
         state.rsvpSaving = false;
         submit.disabled = false; submit.textContent = prev ? 'Update RSVP' : 'Submit';
         saveUnconfirmed();
-      });
+      }).finally(refreshRsvpDeadline);
     }
     function fail(t) { status.textContent = t; status.className = 'form-status alert'; return false; }
 
@@ -409,6 +410,32 @@
 
   /* ---------- pinned RSVP action ---------- */
   var floatBtn = document.getElementById('rsvp-float');
+  var rsvpDeadlineAt = null, rsvpDeadlineTimer;
+  function refreshRsvpDeadline() {
+    clearTimeout(rsvpDeadlineTimer);
+    if (!rsvpDeadlineAt || !state.data || state.data.closed) return;
+    var remaining = rsvpDeadlineAt - Date.now();
+    if (remaining > 0) {
+      rsvpDeadlineTimer = setTimeout(refreshRsvpDeadline, Math.min(remaining, 2147483647));
+      return;
+    }
+    if (state.rsvpSaving) return; // Let the running save settle before changing the modal.
+    state.data.closed = true;
+    renderSummaryOrClosed();
+    if (modalEl && !modalEl.hidden) {
+      if (state.data.response) {
+        renderThanks({ readOnly: true });
+        if (modalPanelEl) modalPanelEl.focus();
+      } else {
+        closeModal();
+        card.scrollIntoView({ block: 'start' });
+      }
+    }
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) refreshRsvpDeadline();
+  });
+  window.addEventListener('pageshow', refreshRsvpDeadline);
   function updateFloat() {
     var canShow = !!(state.data && (!state.data.closed || state.data.response));
     // Once the names have scrolled away — the same moment the nav bar starts sticking to the top.
@@ -425,6 +452,7 @@
   window.addEventListener('resize', updateFloat);
   floatBtn.addEventListener('click', function (e) {
     e.preventDefault();
+    refreshRsvpDeadline();
     if (!state.data) return;
     if (state.data.closed) {
       if (state.data.response) {
@@ -676,7 +704,9 @@
       var names = it.text.split(/[\n;]+/).map(function (n) { return n.trim(); }).filter(Boolean);
       return el('div', { class: 'ent-group' + (names.length ? '' : ' ent-sub') }, [
         it.heading && !/^secondary sponsors$/i.test(it.heading) ? el('h4', { text: it.heading }) : null,
-        names.length ? el('ul', {}, names.map(function (n) {
+        names.length ? el('ul', {
+          class: /^parents of the groom$/i.test(it.heading.trim()) ? 'ent-groom-parents-names' : null
+        }, names.map(function (n) {
           if (!/^[†✝]/.test(n)) return el('li', { text: n });
           return el('li', {}, [el('span', { class: 'ent-late' }, [   // the cross hangs to the left, so the name stays centered
             el('span', { class: 'ent-cross', 'aria-hidden': 'true' }), el('span', { class: 'sr-only', text: 'the late ' }), n.replace(/^[†✝]\s*/, '')
@@ -754,6 +784,14 @@
         }
       }
     });
+    function putBlueBeforeYellow(items, imagePath, blueFile, yellowFile) {
+      var blue = items.findIndex(function (item) { return imagePath(item).split('/').pop() === blueFile; });
+      var yellow = items.findIndex(function (item) { return imagePath(item).split('/').pop() === yellowFile; });
+      if (yellow < 0 || blue <= yellow) return;
+      var first = items[yellow];
+      items[yellow] = items[blue];
+      items[blue] = first;
+    }
     var nodes = [];
     nodes.push(el('h3', { class: 'attire-title', text: sec.title }));
     if (intro) nodes.push(el('p', { class: 'attire-intro', text: intro.text }));
@@ -773,6 +811,12 @@
     });
     if (sideBlocks.length) {
       nodes.push(el('div', { class: 'attire-pair' }, sideBlocks.map(function (block) {
+        if (block.heading === 'Guests') {
+          putBlueBeforeYellow(block.images, function (image) { return image.img; },
+            'attire-guide-guests-dusty-blue.png', 'attire-guide-guests-butter-yellow.png');
+          putBlueBeforeYellow(block.swatches, function (image) { return image; },
+            'attire-guide-dusty-blue-swatch.png', 'attire-guide-butter-yellow-swatch.png');
+        }
         return el('div', { class: 'attire-column' }, [
           el('h3', { class: 'attire-sub', text: block.heading }),
           block.images.length ? el('div', { class: 'attire-image-row' }, block.images.map(function (img) {
@@ -893,7 +937,7 @@
       schedule.appendChild(el('dt', { text: clock(it.time) }));
       schedule.appendChild(el('dd', { text: [it.heading, it.text].filter(Boolean).join(' – ') }));
     });
-    return el('section', { class: 'venue' + (small ? ' venue-two' : '') }, [
+    return el('section', { class: 'venue' + (/^ceremony$/i.test(sec.title) ? ' venue-ceremony' : '') + (small ? ' venue-two' : '') }, [
       el('h3', { class: 'venue-title', text: /^venue$/i.test(sec.title) ? 'Reception' : sec.title }),
       el('div', { class: 'venue-info' }, [
         place.heading ? el('p', { class: 'venue-name', text: place.heading }) : null,
@@ -974,6 +1018,8 @@
 
   /* ---------- flow ---------- */
   function load(code, typed) {
+    clearTimeout(rsvpDeadlineTimer);
+    rsvpDeadlineAt = null;
     state.code = String(code || '').trim();
     renderLoading();
     API.invite(state.code).then(function (res) {
@@ -1014,6 +1060,8 @@
         slideshow(res.slideshow || []);
         renderDetails(res.details || null);
         if (!res.closed && res.couple && res.couple.polaroidPic) renderPolaroidRSVP(res.couple.polaroidPic);
+        rsvpDeadlineAt = res.deadlineAt;
+        refreshRsvpDeadline();
       });
     }).catch(function () { splashReady(false); renderError(); });
   }
