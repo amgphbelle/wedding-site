@@ -516,7 +516,10 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
   font-display: swap;
 }
 .venue-note-title { margin: 26px 0 0; font-family: 'CampanaScript', 'Parisienne', 'Snell Roundhand', cursive; font-weight: 400; font-size: clamp(32px, 9vw, 40px); line-height: 1.2; color: var(--coral); -webkit-text-stroke: .5px var(--coral); }
-.venue-text { margin: 4px auto 0; max-width: 400px; color: var(--burgundy); font-family: 'Instrument Serif', var(--serif); font-style: italic; font-weight: 400; font-size: 22px; line-height: 1.5; text-wrap: balance; }
+.venue-text, .attire-intro, .gifts-text {
+  font-family: 'Instrument Serif', var(--serif); font-style: italic; font-weight: 400; font-size: 22px;
+}
+.venue-text { margin: 4px auto 0; max-width: 400px; color: var(--burgundy); line-height: 1.5; text-wrap: balance; }
 .venue-text p { margin: 0; }
 .venue-ceremony .venue-notes .venue-text { max-width: 700px; }
 .photo-venue { aspect-ratio: 16 / 9; width: 100%; border-radius: 30px; }
@@ -589,7 +592,7 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
 .attire .photo-btn { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
 .attire .photo-btn img { margin: 0 auto; }
 .attire-title { margin: 0; font-family: 'Maratre', var(--script); font-weight: 400; font-size: clamp(80px, 11vw, 140px); line-height: 1.1; color: var(--burgundy); text-wrap: balance; text-align: left; }
-.attire-intro { margin: 0 0 30px; font-family: 'Instrument Serif', var(--serif); font-style: italic; color: var(--burgundy); font-size: clamp(16px, 1.4vw, 18px); line-height: 1.5; max-width: 700px; margin-left: auto; margin-right: auto; }
+.attire-intro { margin: 0 auto 30px; color: var(--burgundy); line-height: 1.5; max-width: 700px; }
 .attire-sub { margin: 0 0 24px; font-family: var(--script); font-weight: 400; font-size: clamp(40px, 6vw, 60px); line-height: 1.1; color: var(--coral); text-wrap: balance; }
 .attire-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 40px; max-width: 920px; margin: 0 auto 32px; }
 .attire-group { display: flex; flex-direction: column; align-items: center; text-align: center; }
@@ -603,7 +606,7 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
 .attire-figure { display: flex; flex-direction: column; align-items: center; }
 .attire-figure .photo { width: min(170px, 100%); margin-bottom: 8px; background: none !important; aspect-ratio: auto !important; }
 .attire-figure .photo img { width: auto; height: clamp(180px, 28vw, 240px); object-fit: contain !important; opacity: 1 !important; border: none; }
-.attire-figure h4.attire-heading { margin: 4px 0 0; font-size: clamp(13px, 1.1vw, 14px); letter-spacing: .08em; }
+.attire-figure h4.attire-heading { margin: 4px 0 0; font-size: 16px; letter-spacing: .08em; }
 .attire-swatches { display: flex; gap: 16px; justify-content: center; align-items: center; margin-top: 18px; flex-wrap: wrap; width: 100%; }
 .attire-swatches .photo { background: none !important; aspect-ratio: auto !important; width: clamp(120px, 20vw, 200px); margin: 0; text-align: center; }
 .attire-swatches .photo img { display: block; margin: 0 auto; width: auto; height: clamp(60px, 8vw, 100px); object-fit: contain !important; opacity: 1 !important; border: none; background: none; }
@@ -623,7 +626,7 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
 .gifts-header { display: flex; align-items: flex-start; justify-content: flex-start; gap: 12px; width: 100%; margin: 0 0 30px; text-align: left; }
 .gifts-eyebrow { margin: 0; font-family: 'Instrument Serif', var(--serif); font-style: italic; color: var(--burgundy); font-size: clamp(24px, 2vw, 30px); line-height: 1.2; }
 .gifts-title { margin: 0; font-family: 'Maratre', var(--script); font-weight: 400; font-size: clamp(80px, 11vw, 140px); line-height: 1.1; color: var(--burgundy); text-wrap: balance; }
-.gifts-text { margin: 0 auto 24px; font-family: 'Instrument Serif', var(--serif); font-style: italic; color: var(--burgundy); font-size: clamp(16px, 1.4vw, 18px); line-height: 1.6; max-width: 760px; }
+.gifts-text { margin: 0 auto 24px; color: var(--burgundy); line-height: 1.6; max-width: 760px; }
 .gifts-qr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; max-width: 560px; margin: 40px auto 0; }
 .gifts-box { aspect-ratio: 4 / 5.5; border: 2px solid var(--coral); border-radius: 16px; background: #FDF9F8; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .gifts-box .photo { background: none !important; aspect-ratio: auto !important; width: 100%; height: 100%; margin: 0; }
