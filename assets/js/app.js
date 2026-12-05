@@ -223,16 +223,20 @@
         el('p', { id: group + '-error', class: 'field-error alert', hidden: true, text: 'Choose Accept or Decline for this guest.' })
       ]);
     });
-    var email = el('input', { id: 'email', type: 'email', autocomplete: 'email', maxlength: '120', placeholder: 'you@example.com', value: (prev && prev.email) || inv.email || '' });
+    var email = el('input', { id: 'email', type: 'email', autocomplete: 'email', maxlength: '120', placeholder: 'you@example.com', value: (prev ? prev.email : inv.email) || '' });
     var emailError = el('p', { id: 'rsvp-email-error', class: 'field-error alert', hidden: true, text: 'Enter a valid email address or leave this field blank.' });
     var msg = el('textarea', { id: 'message', rows: '3', maxlength: '1000', placeholder: 'A note for ' + (coupleNames() || 'the couple') });
     msg.value = (prev && prev.message) || '';
     var status = el('p', { class: 'form-status', role: 'status', 'aria-live': 'polite' });
+    var noChangesMessage = 'Your RSVP is already saved. No changes to update.';
     var submit = el('button', { type: 'submit', form: 'rsvp-response-form', class: 'btn btn-wide', text: prev ? 'Update RSVP' : 'Submit' });
     var form = el('form', { id: 'rsvp-response-form', class: 'rsvp-form', novalidate: true, onsubmit: onSubmit }, rows.concat([
       el('div', { class: 'field' }, [el('label', { for: 'email', class: 'field-label' }, ['Email ', el('span', { class: 'optional', text: '(optional — we’ll email you a confirmation)' })]), email, emailError]),
       el('div', { class: 'field' }, [el('label', { for: 'message', class: 'field-label' }, ['Message ', el('span', { class: 'optional', text: '(optional)' })]), msg]),
     ]));
+    form.addEventListener('input', function () {
+      if (status.textContent === noChangesMessage) status.textContent = '';
+    });
 
     function markInvalid(inputs, error, invalid) {
       error.hidden = !invalid;
@@ -289,23 +293,32 @@
         firstInvalid.closest('.guest, .field').scrollIntoView({ block: 'nearest' });
         return;
       }
+      var payload = { code: inv.code, guests: guests, email: em, message: msg.value.trim() };
+      var hasUnconfirmedSave = state.rsvpAttempt && state.rsvpAttempt.code === inv.code;
+      if (prev && !hasUnconfirmedSave && em === (prev.email || '').trim() &&
+          payload.message === (prev.message || '').replace(/\r\n?/g, '\n').trim() &&
+          guests.every(function (guest, i) { return answers[i] && guest.attending === answers[i].attending; })) {
+        status.textContent = noChangesMessage;
+        return;
+      }
       state.rsvpSaving = true;
       submit.disabled = true; submit.textContent = 'Sending…';
       function saveUnconfirmed() {
         return fail('We couldn’t confirm whether your RSVP was saved. Please check your connection and try again.');
       }
-      var payload = { code: inv.code, guests: guests, email: em, message: msg.value.trim() };
       var signature = JSON.stringify(payload);
       if (!state.rsvpAttempt || state.rsvpAttempt.signature !== signature) {
         var id = window.crypto && window.crypto.randomUUID ? window.crypto.randomUUID() :
           Date.now().toString(36) + '-' + Math.random().toString(36).slice(2) + '-' + Math.random().toString(36).slice(2);
-        state.rsvpAttempt = { signature: signature, id: id };
+        state.rsvpAttempt = { code: inv.code, signature: signature, id: id };
       }
       payload.submissionId = state.rsvpAttempt.id;
       API.rsvp(payload).then(function (res) {
         state.rsvpSaving = false;
         if (!res.ok) {
           submit.disabled = false; submit.textContent = prev ? 'Update RSVP' : 'Submit';
+          if (res.error === 'save_unconfirmed' || res.error === 'server_error') return saveUnconfirmed();
+          state.rsvpAttempt = null;
           if (res.error === 'closed') {
             state.data.closed = true;
             submit.disabled = true;
@@ -321,7 +334,6 @@
             return fail(prev ? 'We couldn’t save your changes. Your previous RSVP is still on file. Please try again.' :
               'We couldn’t save your RSVP. Please try again.');
           }
-          if (res.error === 'save_unconfirmed' || res.error === 'server_error') return saveUnconfirmed();
           return fail(errorText(res.error));
         }
         state.rsvpAttempt = null;
