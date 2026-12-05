@@ -42,6 +42,22 @@
   }
   /* ---------- the RSVP modal ---------- */
   var modalReturnFocus = null, modalInertEls = [];
+  var openDialogs = new Set(), dialogScrollX = 0, dialogScrollY = 0;
+  function lockDialogScroll(dialog) {
+    if (!openDialogs.size) {
+      dialogScrollX = window.scrollX;
+      dialogScrollY = window.scrollY;
+      document.body.style.setProperty('--dialog-scroll-top', -dialogScrollY + 'px');
+      document.documentElement.classList.add('modal-open');
+    }
+    openDialogs.add(dialog);
+  }
+  function unlockDialogScroll(dialog) {
+    if (!openDialogs.delete(dialog) || openDialogs.size) return;
+    document.documentElement.classList.remove('modal-open');
+    document.body.style.removeProperty('--dialog-scroll-top');
+    window.scrollTo(dialogScrollX, dialogScrollY);
+  }
   // Everything outside the modal is made inert while it's open: not tabbable, not clickable, not readable by a screen reader.
   function setPageInert(on) {
     if (!modalEl || !document.body) return;
@@ -67,16 +83,16 @@
     if (!modalEl || !modalBodyEl || !modalBodyEl.firstChild) return;
     modalReturnFocus = document.activeElement;
     modalEl.hidden = false;
-    document.documentElement.classList.add('modal-open');
+    lockDialogScroll(modalEl);
     setPageInert(true);
     if (modalPanelEl) modalPanelEl.focus();
   }
   function closeModal() {
     if (!modalEl || modalEl.hidden) return;
     modalEl.hidden = true;
-    document.documentElement.classList.remove('modal-open');
+    unlockDialogScroll(modalEl);
     setPageInert(false);
-    if (modalReturnFocus && modalReturnFocus.focus) modalReturnFocus.focus();
+    if (modalReturnFocus && modalReturnFocus.focus) modalReturnFocus.focus({ preventScroll: true });
     modalReturnFocus = null;
   }
   if (modalEl) {
@@ -393,7 +409,7 @@
       ]);
     }));
     var nodes = [
-      el('h2', { class: 'card-title script rsvp-thanks-title', text: opts.readOnly ? 'Your RSVP' : 'Thank you!' }),
+      el('h2', { class: 'card-title script rsvp-thanks-title' + (opts.readOnly ? '' : ' rsvp-confirmation-title'), text: opts.readOnly ? 'Your RSVP' : 'Thank you!' }),
       el('p', { class: 'lead rsvp-thanks-lead', text: opts.readOnly ?
         'RSVPs are closed. Please contact us directly if your plans have changed.' :
         (yes ? 'We can’t wait to celebrate with you.' : 'We’ll miss you, and we’re grateful you let us know.') }),
@@ -1040,9 +1056,13 @@
     lightbox.appendChild(el('img', { src: url, alt: caption || '' }));
     if (caption) lightbox.appendChild(el('p', { text: caption }));
     lightbox.appendChild(el('button', { type: 'button', class: 'lightbox-close', 'aria-label': 'Close', text: '×' }));
-    lightbox.hidden = false; document.body.classList.add('no-scroll'); lightbox.focus();
+    lightbox.hidden = false; lockDialogScroll(lightbox); lightbox.focus();
   }
-  function closeLightbox() { if (lightbox) { lightbox.hidden = true; document.body.classList.remove('no-scroll'); } }
+  function closeLightbox() {
+    if (!lightbox || lightbox.hidden) return;
+    lightbox.hidden = true;
+    unlockDialogScroll(lightbox);
+  }
 
   /* ---------- flow ---------- */
   function load(code, typed) {
