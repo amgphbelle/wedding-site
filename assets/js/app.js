@@ -365,11 +365,9 @@
         state.rsvpFailedForm = null;
         if (res.closed) state.data.closed = true;
         state.data.response = res.response;
-        state.data.details = res.details || state.data.details;
         clearInviteCard();
         renderThanks({ emailSent: res.emailSent, readOnly: !!res.closed });
         updateFloat();
-        if (state.data.details) renderDetails(state.data.details);
       }, function () {
         setSending(false);
         saveUnconfirmed();
