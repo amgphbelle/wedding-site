@@ -7,10 +7,22 @@
   var DEMO = !CFG.apiUrl;
 
   /* ---------------- live backend (Google Apps Script) ---------------- */
-  function get(params) {
+  function get(params, signal) {
     var q = Object.keys(params).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]); }).join('&');
-    return fetch(CFG.apiUrl + (CFG.apiUrl.indexOf('?') >= 0 ? '&' : '?') + q, { method: 'GET', redirect: 'follow' })
+    return fetch(CFG.apiUrl + (CFG.apiUrl.indexOf('?') >= 0 ? '&' : '?') + q, { method: 'GET', redirect: 'follow', signal: signal })
       .then(function (r) { return r.json(); });
+  }
+  function invite(code) {
+    var controller = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer;
+    var timeout = new Promise(function (resolve) {
+      timer = setTimeout(function () {
+        resolve({ ok: false, error: 'invite_timeout' });
+        if (controller) controller.abort();
+      }, 11000);
+    });
+    return Promise.race([get({ action: 'invite', code: code }, controller ? controller.signal : undefined), timeout])
+      .finally(function () { clearTimeout(timer); });
   }
   function post(body) {
     // text/plain keeps this a "simple" request, which Apps Script accepts from any website
@@ -18,7 +30,7 @@
       .then(function (r) { return r.json(); });
   }
   var live = {
-    invite: function (code) { return get({ action: 'invite', code: code }); },
+    invite: invite,
     rsvp: function (payload) { payload.action = 'rsvp'; return post(payload); },
     admin: function (token) { return post({ action: 'admin', token: token }); },
     activity: function (token, code) { return post({ action: 'activity', token: token, code: code || '' }); },
