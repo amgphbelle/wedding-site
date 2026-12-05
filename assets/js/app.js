@@ -179,7 +179,10 @@
   function seatBadge(n) {
     return el('div', { class: 'seat-card', role: 'note', 'aria-label': n + (n === 1 ? ' seat' : ' seats') + ' reserved in your honor' }, [
       el('span', { class: 'seat-num', 'aria-hidden': 'true', text: String(n) }),
-      el('span', { class: 'seat-text', 'aria-hidden': 'true' }, [n === 1 ? 'Seat reserved' : 'Seats reserved', el('br'), 'in your honor'])
+      el('span', { class: 'seat-text', 'aria-hidden': 'true' }, [
+        n === 1 ? 'Seat reserved' : 'Seats reserved', el('br'),
+        el('span', { class: 'seat-honor', text: 'in your honor' })
+      ])
     ]);
   }
 
@@ -274,6 +277,13 @@
       updateValidationSummary();
     });
 
+    function setSending(sending) {
+      state.rsvpSaving = sending;
+      form.querySelectorAll('input, textarea').forEach(function (field) { field.disabled = sending; });
+      submit.disabled = sending;
+      submit.textContent = sending ? 'Sending…' : (prev ? 'Update RSVP' : 'Submit');
+    }
+
     function onSubmit(e) {
       e.preventDefault();
       refreshRsvpDeadline();
@@ -304,8 +314,7 @@
         status.textContent = noChangesMessage;
         return;
       }
-      state.rsvpSaving = true;
-      submit.disabled = true; submit.textContent = 'Sending…';
+      setSending(true);
       function saveUnconfirmed() {
         return fail('We couldn’t confirm whether your RSVP was saved. Please check your connection and try again.');
       }
@@ -317,9 +326,8 @@
       }
       payload.submissionId = state.rsvpAttempt.id;
       API.rsvp(payload).then(function (res) {
-        state.rsvpSaving = false;
+        setSending(false);
         if (!res.ok) {
-          submit.disabled = false; submit.textContent = prev ? 'Update RSVP' : 'Submit';
           if (res.error === 'save_unconfirmed' || res.error === 'server_error') return saveUnconfirmed();
           state.rsvpAttempt = null;
           if (res.error === 'closed') {
@@ -348,8 +356,7 @@
         updateFloat();
         if (state.data.details) renderDetails(state.data.details);
       }, function () {
-        state.rsvpSaving = false;
-        submit.disabled = false; submit.textContent = prev ? 'Update RSVP' : 'Submit';
+        setSending(false);
         saveUnconfirmed();
       }).finally(refreshRsvpDeadline);
     }
