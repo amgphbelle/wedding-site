@@ -297,7 +297,12 @@
         state.rsvpSaving = false;
         if (!res.ok) {
           submit.disabled = false; submit.textContent = prev ? 'Update RSVP' : 'Submit';
-          if (res.error === 'closed') { state.data.closed = true; updateFloat(); return fail('The RSVP deadline has passed. If you’d still like to reply, please contact us directly.'); }
+          if (res.error === 'closed') {
+            state.data.closed = true;
+            submit.disabled = true;
+            renderSummaryOrClosed();
+            return fail('The RSVP deadline has passed. Please contact us directly.');
+          }
           if (res.error === 'save_rejected') {
             return fail(prev ? 'We couldn’t save your changes. Your previous RSVP is still on file. Please try again.' :
               'We couldn’t save your RSVP. Please try again.');
@@ -331,7 +336,7 @@
     if (openNow) openModal();
   }
 
-  // Shown in the modal after a reply is saved. The page itself no longer keeps an RSVP card.
+  // The saved response appears after submitting and remains available after the deadline.
   function renderThanks(opts) {
     var r = state.data.response;
     var yes = r.guests.some(function (g) { return g.attending === 'yes'; });
@@ -342,8 +347,10 @@
       ]);
     }));
     var nodes = [
-      el('h2', { class: 'card-title script rsvp-thanks-title', text: 'Thank you!' }),
-      el('p', { class: 'lead rsvp-thanks-lead', text: yes ? 'We can’t wait to celebrate with you.' : 'We’ll miss you, and we’re grateful you let us know.' }),
+      el('h2', { class: 'card-title script rsvp-thanks-title', text: opts.readOnly ? 'Your RSVP' : 'Thank you!' }),
+      el('p', { class: 'lead rsvp-thanks-lead', text: opts.readOnly ?
+        'RSVPs are closed. Please contact us directly if your plans have changed.' :
+        (yes ? 'We can’t wait to celebrate with you.' : 'We’ll miss you, and we’re grateful you let us know.') }),
       chips
     ];
     if (r.message) nodes.push(el('blockquote', { class: 'note' }, [multiline(r.message)]));
@@ -355,7 +362,9 @@
         ' folder and mark it “Not spam”.'
       ]));
     }
-    nodes.push(el('p', { class: 'small muted rsvp-thanks-deadline', text: 'You can change your response until ' + currentDeadline() + '.' }));
+    if (!opts.readOnly) {
+      nodes.push(el('p', { class: 'small muted rsvp-thanks-deadline', text: 'You can change your response until ' + currentDeadline() + '.' }));
+    }
     show.intoModal = true;
     show(nodes);
     show.intoModal = false;
@@ -364,30 +373,44 @@
   function renderSummaryOrClosed(opts) {
     opts = opts || {};
     clearInviteCard();
-    if (state.data.response && opts.justSent) renderThanks(opts);
-    else if (!state.data.response && !state.data.closed) renderForm(false);
+    if (state.data.closed) {
+      var polaroid = document.getElementById('polaroid-rsvp');
+      if (polaroid) polaroid.hidden = true;
+      if (!state.data.response) show([
+        el('h2', { class: 'section-title', text: 'RSVPs are closed' }),
+        el('p', { class: 'lead rsvp-note', text: 'Please contact us directly if you still need to reply.' })
+      ]);
+    } else if (state.data.response && opts.justSent) renderThanks(opts);
+    else if (!state.data.response) renderForm(false);
     updateFloat();
   }
 
-  /* ---------- pinned button: RSVP NOW, or Change my response once they have answered ---------- */
+  /* ---------- pinned RSVP action ---------- */
   var floatBtn = document.getElementById('rsvp-float');
   function updateFloat() {
-    var open = !!(state.data && !state.data.closed);
+    var canShow = !!(state.data && (!state.data.closed || state.data.response));
     // Once the names have scrolled away — the same moment the nav bar starts sticking to the top.
     var heroGone = heroEl ? heroEl.getBoundingClientRect().bottom <= 0 : true;
-    var showBtn = open && heroGone;
+    var showBtn = canShow && heroGone;
     floatBtn.hidden = !showBtn;
     if (!showBtn) return;
     var hasResponse = !!state.data.response;
     floatBtn.classList.toggle('rsvp-float-secondary', hasResponse);
-    var label = hasResponse ? 'Change my response' : 'RSVP NOW';
+    var label = state.data.closed ? 'View my response' : (hasResponse ? 'Change my response' : 'RSVP NOW');
     if (floatBtn.textContent !== label) floatBtn.textContent = label;
   }
   window.addEventListener('scroll', updateFloat, { passive: true });
   window.addEventListener('resize', updateFloat);
   floatBtn.addEventListener('click', function (e) {
     e.preventDefault();
-    if (!state.data || state.data.closed) return;
+    if (!state.data) return;
+    if (state.data.closed) {
+      if (state.data.response) {
+        renderThanks({ readOnly: true });
+        openModal();
+      }
+      return;
+    }
     renderForm(true);
   });
 
@@ -933,6 +956,10 @@
     renderLoading();
     API.invite(state.code).then(function (res) {
       if (!res.ok) {
+        if (res.error === 'invite_timeout') {
+          endSplash(true);
+          return renderError('The RSVP service took too long to respond. Please try again.');
+        }
         splashReady(false);
         if (res.error === 'busy') return renderError('Our RSVP page is taking a short break. Please try again in about 10 minutes.', 'Just a moment');
         if (res.error === 'not_found') {
@@ -957,7 +984,7 @@
         renderSummaryOrClosed();
         slideshow(res.slideshow || []);
         renderDetails(res.details || null);
-        if (res.couple && res.couple.polaroidPic) renderPolaroidRSVP(res.couple.polaroidPic);
+        if (!res.closed && res.couple && res.couple.polaroidPic) renderPolaroidRSVP(res.couple.polaroidPic);
       });
     }).catch(function () { splashReady(false); renderError(); });
   }
