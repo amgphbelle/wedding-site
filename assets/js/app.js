@@ -285,10 +285,18 @@
         return;
       }
       submit.disabled = true; submit.textContent = 'Sending…';
+      function saveUnconfirmed() {
+        return fail('We couldn’t confirm whether your RSVP was saved. Please check your connection and try again.');
+      }
       API.rsvp({ code: inv.code, guests: guests, email: em, message: msg.value.trim() }).then(function (res) {
         if (!res.ok) {
           submit.disabled = false; submit.textContent = prev ? 'Update RSVP' : 'Submit';
           if (res.error === 'closed') { state.data.closed = true; updateFloat(); return fail('The RSVP deadline has passed. If you’d still like to reply, please contact us directly.'); }
+          if (res.error === 'save_rejected') {
+            return fail(prev ? 'We couldn’t save your changes. Your previous RSVP is still on file. Please try again.' :
+              'We couldn’t save your RSVP. Please try again.');
+          }
+          if (res.error === 'save_unconfirmed' || res.error === 'server_error') return saveUnconfirmed();
           return fail(errorText(res.error));
         }
         state.data.response = res.response;
@@ -297,9 +305,9 @@
         renderThanks({ emailSent: res.emailSent });
         updateFloat();
         if (state.data.details) renderDetails(state.data.details);
-      }).catch(function () {
+      }, function () {
         submit.disabled = false; submit.textContent = prev ? 'Update RSVP' : 'Submit';
-        fail('We couldn’t send your RSVP. Please check your connection and try again.');
+        saveUnconfirmed();
       });
     }
     function fail(t) { status.textContent = t; status.className = 'form-status alert'; return false; }
