@@ -340,12 +340,14 @@
     }
     function fail(t) { status.textContent = t; status.className = 'form-status alert'; return false; }
 
+    var singleGuest = inv.guests.length === 1;
+    var seatNote = singleGuest ? 'Our celebration is intimate, so we’ve reserved one seat for you.' : d.seatNote;
     show.intoModal = true;   // the form lives in the modal, opened by the pinned button
     show([
       el('h2', { class: 'section-title', text: 'RSVP' }),
       seatBadge(inv.guests.length),
-      d.seatNote ? el('p', { class: 'seat-note', text: d.seatNote }) : null,
-      el('p', { class: 'lead rsvp-note' }, ['Kindly reply for each guest by ', el('strong', { class: 'rsvp-deadline', text: currentDeadline() }), '. Please see the event details below.']),
+      seatNote ? el('p', { class: 'seat-note', text: seatNote }) : null,
+      el('p', { class: 'lead rsvp-note' }, [singleGuest ? 'Kindly reply by ' : 'Kindly reply for each guest by ', el('strong', { class: 'rsvp-deadline', text: currentDeadline() }), '.']),
       form
     ], el('div', { class: 'modal-footer' }, [status, submit]));
     show.intoModal = false;
