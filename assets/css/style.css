@@ -648,7 +648,10 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
 .gifts-box .photo img { width: 100%; height: 100%; object-fit: contain !important; opacity: 1 !important; padding: 0; }
 
 @media (max-width: 760px) {
-  .gifts-qr { grid-template-columns: minmax(0, 1fr); max-width: 280px; gap: 20px; }
+  .gifts-qr {
+    grid-template-columns: minmax(0, 1fr); width: 90vw; max-width: none; gap: 20px;
+    margin-inline: calc((100% - 90vw) / 2);
+  }
   .gifts-box { border-radius: 12px; }
 }
 
