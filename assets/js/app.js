@@ -727,9 +727,7 @@
       var names = it.text.split(/[\n;]+/).map(function (n) { return n.trim(); }).filter(Boolean);
       return el('div', { class: 'ent-group' + (names.length ? '' : ' ent-sub') }, [
         it.heading && !/^secondary sponsors$/i.test(it.heading) ? el('h4', { text: it.heading }) : null,
-        names.length ? el('ul', {
-          class: /^parents of the (bride|groom)$/i.test(it.heading.trim()) ? 'ent-parents-names' : null
-        }, names.map(function (n) {
+        names.length ? el('ul', {}, names.map(function (n) {
           if (!/^[†✝]/.test(n)) return el('li', { text: n });
           return el('li', {}, [el('span', { class: 'ent-late' }, [   // the cross hangs to the left, so the name stays centered
             el('span', { class: 'ent-cross', 'aria-hidden': 'true' }), el('span', { class: 'sr-only', text: 'the late ' }), n.replace(/^[†✝]\s*/, '')
