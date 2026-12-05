@@ -340,7 +340,7 @@
   function renderThanks(opts) {
     var r = state.data.response;
     var yes = r.guests.some(function (g) { return g.attending === 'yes'; });
-    var chips = el('ul', { class: 'answers-compact' }, r.guests.map(function (g) {
+    var chips = el('ul', { class: opts.readOnly ? 'answers-compact answers-stacked' : 'answers-compact' }, r.guests.map(function (g) {
       return el('li', { class: g.attending === 'yes' ? 'is-yes' : 'is-no' }, [
         el('span', { class: 'answer-name', text: g.name }),
         el('span', { class: 'answer-val', text: g.attending === 'yes' ? 'Attending' : 'Not attending' })
