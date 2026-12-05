@@ -301,6 +301,11 @@
             state.data.closed = true;
             submit.disabled = true;
             renderSummaryOrClosed();
+            if (!state.data.response) {
+              closeModal();
+              card.scrollIntoView({ block: 'start' });
+              return;
+            }
             return fail('The RSVP deadline has passed. Please contact us directly.');
           }
           if (res.error === 'save_rejected') {
@@ -376,10 +381,17 @@
     if (state.data.closed) {
       var polaroid = document.getElementById('polaroid-rsvp');
       if (polaroid) polaroid.hidden = true;
-      if (!state.data.response) show([
-        el('h2', { class: 'section-title', text: 'RSVPs are closed' }),
-        el('p', { class: 'lead rsvp-note', text: 'Please contact us directly if you still need to reply.' })
-      ]);
+      if (!state.data.response) {
+        hideCouple();
+        heroEl.hidden = true;
+        document.querySelector('.footer').hidden = true;
+        slideshow(null);
+        renderDetails(null);
+        show([
+          el('h2', { class: 'section-title', text: 'RSVPs are closed' }),
+          el('p', { class: 'lead rsvp-note', text: "Please note that RSVPs for our wedding are now officially closed. If you haven't replied yet, we'll miss celebrating with you on our special day." })
+        ]);
+      }
     } else if (state.data.response && opts.justSent) renderThanks(opts);
     else if (!state.data.response) renderForm(false);
     updateFloat();
@@ -976,6 +988,13 @@
       }
       state.data = res;
       state.code = res.invite.code;
+      if (res.closed && !res.response) {
+        remember(state.code);
+        if (!/[?&]preview=1/.test(location.search) && API.visit) API.visit(state.code);
+        renderSummaryOrClosed();
+        splashReady(false);
+        return;
+      }
       showCouple(res.couple);
       heroPhoto(res.hero).then(function () {
         splashReady(true);
@@ -1144,7 +1163,7 @@
   // the monogram is done and the page is ready: the envelope if the code checked out, otherwise the page
   function leaveMonogram(skipped) {
     if (!splash || splash.done || splash.sealing || !splash.settled) return;
-    if (!splash.noMonogram && splash.monogramRuns < 1) return;   // first full animation always completes
+    if (!splash.noMonogram && !splash.monogramDone) return;   // wait for the first complete animation
     if (!splash.verified) { endSplash(skipped); return; }
     var sp = splash, decided = false;
     function go(ready) {
@@ -1252,7 +1271,6 @@
     var sp = splash;
     if (!sp || sp.done || sp.sealing || !monogramPlayer || sp.monogramPlaying) return;
     sp.monogramPlaying = true;
-    sp.monogramDone = false;
     sp.monogramRuns++;
     if (sp.monogramRuns >= 2) {
       setSplashStatus('Retrieving details…');   // second animation: page data is still loading
