@@ -13,7 +13,7 @@
   var modalPanelEl = modalEl ? modalEl.querySelector('.modal-panel') : null;
   var modalBodyEl = document.getElementById('rsvp-modal-body');
   var modalCloseEl = document.getElementById('rsvp-modal-close');
-  var state = { code: '', data: null, rsvpSaving: false };
+  var state = { code: '', data: null, rsvpSaving: false, rsvpAttempt: null };
 
   /* ---------- tiny DOM helpers (all guest text goes in as text, never as HTML) ---------- */
   function el(tag, attrs, kids) {
@@ -293,7 +293,15 @@
       function saveUnconfirmed() {
         return fail('We couldn’t confirm whether your RSVP was saved. Please check your connection and try again.');
       }
-      API.rsvp({ code: inv.code, guests: guests, email: em, message: msg.value.trim() }).then(function (res) {
+      var payload = { code: inv.code, guests: guests, email: em, message: msg.value.trim() };
+      var signature = JSON.stringify(payload);
+      if (!state.rsvpAttempt || state.rsvpAttempt.signature !== signature) {
+        var id = window.crypto && window.crypto.randomUUID ? window.crypto.randomUUID() :
+          Date.now().toString(36) + '-' + Math.random().toString(36).slice(2) + '-' + Math.random().toString(36).slice(2);
+        state.rsvpAttempt = { signature: signature, id: id };
+      }
+      payload.submissionId = state.rsvpAttempt.id;
+      API.rsvp(payload).then(function (res) {
         state.rsvpSaving = false;
         if (!res.ok) {
           submit.disabled = false; submit.textContent = prev ? 'Update RSVP' : 'Submit';
@@ -315,10 +323,12 @@
           if (res.error === 'save_unconfirmed' || res.error === 'server_error') return saveUnconfirmed();
           return fail(errorText(res.error));
         }
+        state.rsvpAttempt = null;
+        if (res.closed) state.data.closed = true;
         state.data.response = res.response;
         state.data.details = res.details || state.data.details;
         clearInviteCard();
-        renderThanks({ emailSent: res.emailSent });
+        renderThanks({ emailSent: res.emailSent, readOnly: !!res.closed });
         updateFloat();
         if (state.data.details) renderDetails(state.data.details);
       }, function () {
