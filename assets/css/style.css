@@ -627,7 +627,8 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
   .attire-group .photo { width: min(220px, 100%); }
   .attire-pair { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .attire-image-row { gap: 12px; }
-  .attire-figure { flex-basis: 140px; }
+  .attire-figure { flex-basis: 140px; container-type: inline-size; }
+  .attire-figure h4.attire-heading { font-size: min(16px, 12cqi); letter-spacing: .04em; overflow-wrap: normal; }
   .attire-figure .photo { width: min(140px, 100%); }
   .attire-figure .photo img { height: clamp(150px, 30vw, 200px); }
   .attire-swatches { flex-direction: row; gap: 12px; justify-content: center; }
