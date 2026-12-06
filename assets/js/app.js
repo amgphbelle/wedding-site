@@ -812,27 +812,32 @@
     var blocks = [];
     var currentBlock = null;
     sec.items.forEach(function (it) {
+      // Keep existing public-repo PNG paths in Details working after the WebP migration.
+      var image = it.image && it.image.replace(
+        /^((?:(?:\.\/)?|https?:\/\/(?:www\.)?paoloandmargaret\.com\/|https?:\/\/amgphbelle\.github\.io\/wedding-site\/)assets\/img\/attire-guide-[a-z-]+)\.png(?=$|[?#])/i,
+        '$1.webp'
+      );
       if (!it.heading && it.text && !it.image && !currentBlock) {
         intro = it;                                                   // intro paragraph before any block
       } else if ((it.heading === 'Sponsors' || it.heading === 'Entourage' || it.heading === 'Guests') && !it.text && !it.image) {
         currentBlock = { heading: it.heading, images: [], texts: [], swatches: [], hasText: false };
         blocks.push(currentBlock);                                    // sub-title row starts a block
       } else if (it.heading && it.image && currentBlock) {
-        currentBlock.images.push({ img: it.image, label: it.heading, code: it.text || '' });   // labelled group image
+        currentBlock.images.push({ img: image, label: it.heading, code: it.text || '' });   // labelled group image
       } else if (!it.heading && it.text && !it.image && currentBlock) {
         currentBlock.texts.push(it.text);                             // collective dress-code text
         currentBlock.hasText = true;
       } else if (it.image && !it.text && currentBlock) {
         if (currentBlock.hasText) {
-          currentBlock.swatches.push(it.image);                       // colour swatch after the text
+          currentBlock.swatches.push(image);                          // colour swatch after the text
         } else {
-          currentBlock.images.push({ img: it.image, label: null, code: '' });   // unlabelled image before the text (guests)
+          currentBlock.images.push({ img: image, label: null, code: '' });   // unlabelled image before the text (guests)
         }
       }
     });
     function putBlueBeforeYellow(items, imagePath, blueFile, yellowFile) {
-      var blue = items.findIndex(function (item) { return imagePath(item).split('/').pop() === blueFile; });
-      var yellow = items.findIndex(function (item) { return imagePath(item).split('/').pop() === yellowFile; });
+      var blue = items.findIndex(function (item) { return imagePath(item).split(/[?#]/)[0].split('/').pop() === blueFile; });
+      var yellow = items.findIndex(function (item) { return imagePath(item).split(/[?#]/)[0].split('/').pop() === yellowFile; });
       if (yellow < 0 || blue <= yellow) return;
       var first = items[yellow];
       items[yellow] = items[blue];
@@ -859,9 +864,9 @@
       nodes.push(el('div', { class: 'attire-pair' }, sideBlocks.map(function (block) {
         if (block.heading === 'Guests') {
           putBlueBeforeYellow(block.images, function (image) { return image.img; },
-            'attire-guide-guests-dusty-blue.png', 'attire-guide-guests-butter-yellow.png');
+            'attire-guide-guests-dusty-blue.webp', 'attire-guide-guests-butter-yellow.webp');
           putBlueBeforeYellow(block.swatches, function (image) { return image; },
-            'attire-guide-dusty-blue-swatch.png', 'attire-guide-butter-yellow-swatch.png');
+            'attire-guide-dusty-blue-swatch.webp', 'attire-guide-butter-yellow-swatch.webp');
         }
         return el('div', { class: 'attire-column' }, [
           el('h3', { class: 'attire-sub', text: block.heading }),
