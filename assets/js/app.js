@@ -943,10 +943,10 @@
 
   // Reminders: four squarish public-repo images, short label underneath each.
   var REMINDER_IMAGES = [
-    'assets/img/reminders-be-on-time.png',
-    'assets/img/reminders-finish-the-event.png',
-    'assets/img/reminders-be-present.png',
-    'assets/img/reminders-enjoy-and-have-fun.png'
+    'assets/img/reminders-be-on-time.webp',
+    'assets/img/reminders-finish-the-event.webp',
+    'assets/img/reminders-be-present.webp',
+    'assets/img/reminders-enjoy-and-have-fun.webp'
   ];
   function remindersSection(sec) {
     var nodes = [el('h3', { class: 'reminders-title', text: sec.title })];
