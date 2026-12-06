@@ -399,7 +399,10 @@
   // The saved response appears after submitting and remains available after the deadline.
   function renderThanks(opts) {
     var r = state.data.response;
-    var yes = r.guests.some(function (g) { return g.attending === 'yes'; });
+    var attending = r.guests.filter(function (g) { return g.attending === 'yes'; }).length;
+    var thankYou = 'We’ll miss you, and we’re grateful you let us know.';
+    if (attending && attending === r.guests.length) thankYou = 'We can’t wait to celebrate with you.';
+    else if (attending) thankYou = 'Thank you for letting us know who can join us. We’re so looking forward to the day!';
     var chips = el('ul', { class: opts.readOnly ? 'answers-compact answers-stacked' : 'answers-compact' }, r.guests.map(function (g) {
       return el('li', { class: g.attending === 'yes' ? 'is-yes' : 'is-no' }, [
         el('span', { class: 'answer-name', text: g.name }),
@@ -410,8 +413,7 @@
       el('h2', { class: 'card-title script rsvp-thanks-title' + (opts.readOnly ? '' : ' rsvp-confirmation-title'), text: opts.readOnly ? 'Your RSVP' : 'Thank you!' }),
       el('p', { class: 'lead rsvp-thanks-lead', text: opts.readOnly ?
         'RSVPs are closed. Please contact us directly if your plans have changed.' :
-        'Your RSVP has been saved. ' +
-        (yes ? 'We can’t wait to celebrate with you.' : 'We’ll miss you, and we’re grateful you let us know.') }),
+        'Your RSVP has been saved. ' + thankYou }),
       chips
     ];
     if (r.message) nodes.push(el('blockquote', { class: 'note' }, [multiline(r.message)]));
