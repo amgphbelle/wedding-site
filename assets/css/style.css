@@ -242,7 +242,7 @@ main { padding: 0 16px 48px; }
 @media (max-width: 760px) {
   .venue-title, .ent-title, .attire-title, .gifts-title, .other-details-title, .reminders-title { font-size: 88px; }
   .section-nav { padding: 0; overflow: visible; background: transparent; border-bottom: 0; backdrop-filter: none; }
-  .nav-toggle { display: inline-flex; align-items: center; gap: 8px; margin: 6px 12px; padding: 9px 12px; background: var(--burgundy); color: #FFF7F4; border: 1px solid var(--burgundy); font-family: 'Quattrocento', var(--serif); font-size: 14px; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+  .nav-toggle { display: inline-flex; align-items: center; gap: 8px; margin: 6px 12px; padding: 9px 12px; background: var(--burgundy); color: #FFF7F4; border: 1px solid var(--burgundy); font-family: 'Quattrocento', var(--serif); font-size: 16px; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
   .section-nav-menu { display: none; position: absolute; left: 0; right: 0; top: 100%; z-index: 1; flex-direction: column; gap: 4px; max-height: 70vh; overflow-y: auto; padding: 10px 12px; background: rgba(245, 240, 240, .98); border-bottom: 1px solid rgba(196, 154, 99, .35); box-shadow: 0 12px 24px -18px rgba(126, 16, 32, .35); }
   .section-nav-menu.is-open { display: flex; }
   .section-nav-menu .nav-link { width: 100%; text-align: left; padding: 12px 11px; font-size: 14px; letter-spacing: .05em; }
@@ -837,6 +837,10 @@ html.modal-open body { position: fixed; inset-inline: 0; top: var(--dialog-scrol
   .timeline .detail-time { flex: 0 0 84px; }
   .timeline .detail-item::before { left: 92px; } .timeline .detail-item::after { left: 88px; }
   .timeline .detail-body { padding-left: 24px; }
+}
+@media (max-width: 760px), (orientation: landscape) and (max-height: 550px) and (pointer: coarse) {
+  .nav-toggle, .btn, .btn-change, .rsvp-float, .venue-map { min-height: 44px; }
+  #rsvp-card .rsvp-cta, .rsvp-float:not(.rsvp-float-secondary) { min-height: 48px; }
 }
 @media (max-width: 380px) {
   .venue-times { column-gap: 10px; } .venue-times dt { font-size: 16px; } .venue-times dd { font-size: 20px; }
