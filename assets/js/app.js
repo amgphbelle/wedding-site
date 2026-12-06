@@ -363,6 +363,8 @@
         }
         state.rsvpAttempt = null;
         state.rsvpFailedForm = null;
+        if (res.deadlineText !== undefined) state.data.deadlineText = res.deadlineText;
+        if (res.deadlineAt !== undefined) rsvpDeadlineAt = res.deadlineAt;
         if (res.closed) state.data.closed = true;
         state.data.response = res.response;
         clearInviteCard();
@@ -1179,6 +1181,7 @@
       incomplete: 'Please choose an answer for everyone.',
       guest_list_changed: 'Your invitation’s guest list has changed. Please reload the page and choose each guest’s response again.',
       bad_email: 'That email address doesn’t look right.',
+      deadline_invalid: 'We couldn’t verify your RSVP deadline. Please contact us directly.',
       busy: 'Our RSVP page is taking a short break. Please try again in about 10 minutes.',
       not_found: 'This invitation code is no longer valid.'
     })[code] || 'Something went wrong. Please try again.';
