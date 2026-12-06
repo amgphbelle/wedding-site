@@ -41,8 +41,8 @@
     activity: function (token, code) { return post({ action: 'activity', token: token, code: code || '' }); },
     image: function (code, id) { return get({ action: 'image', code: code, id: id }); },
     // fire-and-forget: the page never waits for this
-    visit: function (code) {
-      var body = JSON.stringify({ action: 'visit', code: code });
+    visit: function (code, preview) {
+      var body = JSON.stringify({ action: 'visit', code: code, preview: preview || undefined });
       try {
         if (navigator.sendBeacon && navigator.sendBeacon(CFG.apiUrl, new Blob([body], { type: 'text/plain;charset=utf-8' }))) return;
       } catch (e) {}

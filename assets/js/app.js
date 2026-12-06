@@ -441,7 +441,7 @@
   function scheduleDeadlineReminder() {
     var data = state.data, code = state.code;
     if (splash || !data || data.closed || data.response || !data.deadlineText ||
-        !modalEl || /[?&]preview=1/.test(location.search) || shownDeadlineReminders.has(code) ||
+        !modalEl || shownDeadlineReminders.has(code) ||
         (data.hero && (data.hero.mobile || data.hero.desktop) && !heroEl.classList.contains('has-photo'))) return;
 
     var key = 'wedding-rsvp-reminder:' + code;
@@ -1146,7 +1146,7 @@
       state.code = res.invite.code;
       if (res.closed && !res.response) {
         remember(state.code);
-        if (!/[?&]preview=1/.test(location.search) && API.visit) API.visit(state.code);
+        if (API.visit) API.visit(state.code, new URLSearchParams(location.search).get('preview'));
         renderSummaryOrClosed();
         splashReady(false);
         return;
@@ -1155,7 +1155,7 @@
       waitForHeroPhoto(res.hero).then(function () {
         splashReady(true);
         remember(state.code);
-        if (!/[?&]preview=1/.test(location.search) && API.visit) API.visit(state.code);   // background; previews from the dashboard aren't counted
+        if (API.visit) API.visit(state.code, new URLSearchParams(location.search).get('preview'));
         renderSummaryOrClosed();
         slideshow(res.slideshow || []);
         renderDetails(res.details || null);
