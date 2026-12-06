@@ -14,4 +14,4 @@ User-agent: Viber Url Downloader
 Allow: /
 
 User-agent: *
-Allow: /
+Disallow: /
