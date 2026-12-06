@@ -1,4 +1,16 @@
+# Link-preview crawlers must be able to read the page so that shared
+# links show a preview card. Everything else stays out of search engines.
+
 User-agent: facebookexternalhit
+Allow: /
+
+User-agent: Viber
+Allow: /
+
+User-agent: ViberBot
+Allow: /
+
+User-agent: Viber Url Downloader
 Allow: /
 
 User-agent: *
