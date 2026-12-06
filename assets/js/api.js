@@ -41,8 +41,24 @@
     activity: function (token, code) { return post({ action: 'activity', token: token, code: code || '' }); },
     image: function (code, id) { return get({ action: 'image', code: code, id: id }); },
     // fire-and-forget: the page never waits for this
-    visit: function (code, preview) {
-      var body = JSON.stringify({ action: 'visit', code: code, preview: preview || undefined });
+    visit: async function (code, preview) {
+      var location = {};
+      if (!preview) {
+        var controller = new AbortController();
+        var timer = setTimeout(function () { controller.abort(); }, 1500);
+        try {
+          var res = await fetch('https://ipapi.co/json/', {
+            credentials: 'omit', referrerPolicy: 'no-referrer', signal: controller.signal
+          });
+          if (res.ok) location = await res.json() || {};
+        } catch (e) {
+          // An unavailable lookup should still record the visit.
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+      var body = JSON.stringify({ action: 'visit', code: code, preview: preview || undefined,
+        city: location.city, country: location.country_name });
       try {
         if (navigator.sendBeacon && navigator.sendBeacon(CFG.apiUrl, new Blob([body], { type: 'text/plain;charset=utf-8' }))) return;
       } catch (e) {}
