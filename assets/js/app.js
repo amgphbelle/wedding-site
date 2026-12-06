@@ -330,7 +330,7 @@
       }
       setSending(true);
       function saveUnconfirmed() {
-        return fail('We couldn’t confirm whether your RSVP was saved. Please check your connection and try again.');
+        return fail('We couldn’t confirm whether your RSVP was saved. Your choices are still here. Please try again.');
       }
       var signature = JSON.stringify(payload);
       if (!state.rsvpAttempt || state.rsvpAttempt.signature !== signature) {
@@ -410,6 +410,7 @@
       el('h2', { class: 'card-title script rsvp-thanks-title' + (opts.readOnly ? '' : ' rsvp-confirmation-title'), text: opts.readOnly ? 'Your RSVP' : 'Thank you!' }),
       el('p', { class: 'lead rsvp-thanks-lead', text: opts.readOnly ?
         'RSVPs are closed. Please contact us directly if your plans have changed.' :
+        'Your RSVP has been saved. ' +
         (yes ? 'We can’t wait to celebrate with you.' : 'We’ll miss you, and we’re grateful you let us know.') }),
       chips
     ];

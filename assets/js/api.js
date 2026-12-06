@@ -12,26 +12,31 @@
     return fetch(CFG.apiUrl + (CFG.apiUrl.indexOf('?') >= 0 ? '&' : '?') + q, { method: 'GET', redirect: 'follow', signal: signal })
       .then(function (r) { return r.json(); });
   }
-  function invite(code) {
+  function withTimeout(request, timeoutMs, error) {
     var controller = typeof AbortController === 'function' ? new AbortController() : null;
     var timer;
     var timeout = new Promise(function (resolve) {
       timer = setTimeout(function () {
-        resolve({ ok: false, error: 'invite_timeout' });
+        resolve({ ok: false, error: error });
         if (controller) controller.abort();
-      }, 11000);
+      }, timeoutMs);
     });
-    return Promise.race([get({ action: 'invite', code: code }, controller ? controller.signal : undefined), timeout])
+    return Promise.race([request(controller ? controller.signal : undefined), timeout])
       .finally(function () { clearTimeout(timer); });
   }
-  function post(body) {
+  function post(body, signal) {
     // text/plain keeps this a "simple" request, which Apps Script accepts from any website
-    return fetch(CFG.apiUrl, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+    return fetch(CFG.apiUrl, { method: 'POST', redirect: 'follow', signal: signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json(); });
   }
   var live = {
-    invite: invite,
-    rsvp: function (payload) { payload.action = 'rsvp'; return post(payload); },
+    invite: function (code) {
+      return withTimeout(function (signal) { return get({ action: 'invite', code: code }, signal); }, 11000, 'invite_timeout');
+    },
+    rsvp: function (payload) {
+      payload.action = 'rsvp';
+      return withTimeout(function (signal) { return post(payload, signal); }, 25000, 'save_unconfirmed');
+    },
     admin: function (token) { return post({ action: 'admin', token: token }); },
     activity: function (token, code) { return post({ action: 'activity', token: token, code: code || '' }); },
     image: function (code, id) { return get({ action: 'image', code: code, id: id }); },
