@@ -108,7 +108,11 @@ html.splash-on .splash.sealed { cursor: default; }
   cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .envelope-seal img { display: block; width: 100%; height: auto; filter: drop-shadow(0 3px 4px rgba(70, 8, 16, .4)); animation: seal-beckon 2.4s ease-in-out 1.4s infinite; }
-.envelope-hint { margin: 30px 0 0; color: var(--burgundy); font-family: 'Rindeya', 'Parisienne', 'Snell Roundhand', cursive; font-weight: 700; font-size: clamp(36px, 6vw, 44px); line-height: 1.2; text-align: center; }
+.envelope-hint {
+  margin: 30px 0 0; color: var(--burgundy); font-family: 'Rindeya', 'Parisienne', 'Snell Roundhand', cursive;
+  font-weight: 700; font-size: min(clamp(36px, 6vw, 44px), calc((100vw - 48px) / 13));
+  line-height: 1.2; text-align: center; white-space: nowrap;
+}
 .envelope-hint-tap, .envelope-hint-click { display: none; }
 @media (pointer: coarse) {
   .envelope-hint-default { display: none; }
@@ -606,7 +610,7 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
 .attire .photo-btn img { margin: 0 auto; }
 .attire-title { margin: 0; font-family: 'Maratre', var(--script); font-weight: 400; font-size: clamp(80px, 11vw, 140px); line-height: 1.1; color: var(--burgundy); text-wrap: balance; text-align: left; }
 .attire-intro { margin: 0 auto 30px; color: var(--burgundy); line-height: 1.5; max-width: 700px; }
-.attire-sub { margin: 0 0 24px; font-family: var(--script); font-weight: 400; font-size: clamp(40px, 6vw, 60px); line-height: 1.1; color: var(--coral); text-wrap: balance; }
+.attire-sub { margin: 0 0 24px; font-family: 'Pepperidge Script', cursive; font-weight: 400; font-size: clamp(40px, 6vw, 60px); line-height: 1.1; color: var(--coral); text-wrap: balance; }
 .attire-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 40px; max-width: 920px; margin: 0 auto 32px; }
 .attire-group { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .attire-group .photo { width: min(250px, 100%); margin-bottom: 12px; background: none !important; aspect-ratio: auto !important; }
@@ -758,7 +762,7 @@ html.modal-open body { position: fixed; inset-inline: 0; top: var(--dialog-scrol
 @media (max-width: 760px) {
   /* a floating card, not a sheet flush to the screen edges: a gap on every side, a little extra at the bottom for the home bar */
   .modal { padding: 14px 14px calc(22px + env(safe-area-inset-bottom, 0px)); align-items: flex-end; }
-  .modal:has(.rsvp-confirmation-title) { align-items: center; padding-block: 14px; }
+  .modal:has(:is(.rsvp-confirmation-title, .rsvp-reminder-title)) { align-items: center; padding-block: 14px; }
   .modal-panel { width: 100%; max-height: 88dvh; border-radius: 18px; }
 }
 
