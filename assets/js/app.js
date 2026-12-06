@@ -467,8 +467,8 @@
     ]);
     show.intoModal = true;
     show([
-      el('h2', { class: 'card-title script rsvp-reminder-title', text: 'A Gentle RSVP Reminder' }),
-      el('p', { class: 'lead rsvp-note', text: "Our special day is almost here, and we're so excited to celebrate this beautiful moment with you!" }),
+      el('h2', { class: 'card-title script rsvp-reminder-title', text: 'A gentle RSVP reminder' }),
+      el('p', { class: 'lead rsvp-note', text: "Our special day is almost here and we're so excited to celebrate this beautiful moment with you!" }),
       el('p', { class: 'lead rsvp-note' }, [
         'Kindly RSVP before ', el('strong', { text: deadlineText }), ' to ensure your ' + reserved + ' for our celebration.'
       ])
