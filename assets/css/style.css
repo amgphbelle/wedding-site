@@ -622,7 +622,7 @@ textarea { resize: vertical; min-height: 88px; }
 .attire-group .photo img { width: auto; height: clamp(220px, 34vw, 300px); object-fit: contain !important; opacity: 1 !important; }
 .attire-heading { margin: 0 0 10px; font-family: Quattrocento, var(--serif); font-weight: 600; font-size: 18px; letter-spacing: .12em; text-transform: uppercase; color: #d65454; }
 .attire-code p { margin: 4px 0; font-family: Quattrocento, var(--serif); font-weight: 500; font-size: 16px; line-height: 1.4; color: var(--burgundy); text-transform: uppercase; letter-spacing: .04em; }
-.attire-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; max-width: 1040px; margin: 0 auto 40px; text-align: center; }
+.attire-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; max-width: 1040px; margin: 0 auto 40px; text-align: center; }
 .attire-column { display: flex; flex-direction: column; align-items: center; }
 .attire-image-row { display: flex; width: 100%; gap: 16px; justify-content: center; align-items: flex-start; margin-top: 16px; }
 .attire-figure { display: flex; flex: 0 1 170px; min-width: 0; flex-direction: column; align-items: center; }
@@ -636,7 +636,7 @@ textarea { resize: vertical; min-height: 88px; }
 @media (max-width: 760px) {
   .attire-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .attire-group .photo { width: min(220px, 100%); }
-  .attire-pair { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .attire-pair { gap: 28px; }
   .attire-image-row { gap: 12px; }
   .attire-figure { flex-basis: 140px; container-type: inline-size; }
   .attire-figure h4.attire-heading { font-size: min(16px, 12cqi); letter-spacing: .04em; overflow-wrap: normal; }
