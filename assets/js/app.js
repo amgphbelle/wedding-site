@@ -434,6 +434,46 @@
     show.intoModal = false;
   }
 
+  var shownDeadlineReminders = new Set();
+  var deadlineReminderTimer;
+  function scheduleDeadlineReminder() {
+    var data = state.data, code = state.code;
+    if (splash || !data || data.closed || data.response || !data.deadlineText ||
+        !modalEl || /[?&]preview=1/.test(location.search) || shownDeadlineReminders.has(code) ||
+        (data.hero && (data.hero.mobile || data.hero.desktop) && !heroEl.classList.contains('has-photo'))) return;
+
+    var key = 'wedding-rsvp-reminder:' + code;
+    try {
+      if (sessionStorage.getItem(key)) return;
+    } catch (e) {}
+    clearTimeout(deadlineReminderTimer);
+    deadlineReminderTimer = setTimeout(function () {
+      if (state.data !== data || state.code !== code) return;
+      refreshRsvpDeadline();
+      if (data.closed || (rsvpDeadlineAt && Date.now() >= rsvpDeadlineAt) ||
+          data.response || state.rsvpSaving || openDialogs.size) return;
+      try { sessionStorage.setItem(key, '1'); } catch (e) {}
+      shownDeadlineReminders.add(code);
+      showDeadlineReminder(data.deadlineText);
+    }, 5000);
+  }
+
+  function showDeadlineReminder(deadlineText) {
+    var footer = el('div', { class: 'modal-footer' }, [
+      el('button', { type: 'button', class: 'btn btn-wide', text: 'Continue', onclick: closeModal })
+    ]);
+    show.intoModal = true;
+    show([
+      el('h2', { class: 'card-title rsvp-reminder-title', text: 'A Gentle RSVP Reminder' }),
+      el('p', { class: 'lead rsvp-note', text: "Our special day is almost here, and we're so excited to celebrate this beautiful moment with you!" }),
+      el('p', { class: 'lead rsvp-note' }, [
+        'Kindly RSVP before ', el('strong', { text: deadlineText }), ' to ensure your seat is reserved for our celebration.'
+      ])
+    ], footer);
+    show.intoModal = false;
+    openModal();
+  }
+
   function renderSummaryOrClosed(opts) {
     opts = opts || {};
     clearInviteCard();
@@ -1073,6 +1113,7 @@
 
   /* ---------- flow ---------- */
   function load(code, typed) {
+    clearTimeout(deadlineReminderTimer);
     clearTimeout(rsvpDeadlineTimer);
     rsvpDeadlineAt = null;
     state.rsvpFailedForm = null;
@@ -1118,6 +1159,7 @@
         if (!res.closed && res.couple && res.couple.polaroidPic) renderPolaroidRSVP(res.couple.polaroidPic);
         rsvpDeadlineAt = res.deadlineAt;
         refreshRsvpDeadline();
+        scheduleDeadlineReminder();
       });
     }).catch(function () { splashReady(false); renderError(); });
   }
@@ -1198,6 +1240,7 @@
           if (previous) previous.replaceWith(img);
           else heroEl.insertBefore(img, heroEl.firstChild);
           heroEl.classList.add('has-photo');
+          if (!previous && heroPhotoTimedOut) scheduleDeadlineReminder();
           resolve(true);
         };
         img.onerror = function () { resolve(false); };
@@ -1346,6 +1389,7 @@
       document.documentElement.classList.remove('splash-on');
       document.body.classList.remove('no-scroll');
       splash = null;
+      if (sp.verified) scheduleDeadlineReminder();
     }
     node.querySelector('.splash-bg').style.transitionDuration = Math.round(dur * 0.75) + 'ms';
     node.classList.add('leaving');
