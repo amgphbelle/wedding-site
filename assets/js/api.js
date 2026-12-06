@@ -47,7 +47,7 @@
         var controller = new AbortController();
         var timer = setTimeout(function () { controller.abort(); }, 1500);
         try {
-          var res = await fetch('https://ipapi.co/json/', {
+          var res = await fetch('https://get.geojs.io/v1/ip/geo.json', {
             credentials: 'omit', referrerPolicy: 'no-referrer', signal: controller.signal
           });
           if (res.ok) location = await res.json() || {};
@@ -58,7 +58,7 @@
         }
       }
       var body = JSON.stringify({ action: 'visit', code: code, preview: preview || undefined,
-        city: location.city, country: location.country_name });
+        city: location.city, country: location.country });
       try {
         if (navigator.sendBeacon && navigator.sendBeacon(CFG.apiUrl, new Blob([body], { type: 'text/plain;charset=utf-8' }))) return;
       } catch (e) {}
