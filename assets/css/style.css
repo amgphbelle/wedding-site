@@ -377,7 +377,8 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
 .answers-compact li { display: inline-flex; gap: 8px; align-items: baseline; padding: 6px 14px; border: 1px solid rgba(196, 154, 99, .5); background: rgba(255,255,255,.6); }
 .answers-stacked { flex-direction: column; align-items: center; }
 .answers-stacked li { max-width: 100%; flex-wrap: wrap; justify-content: center; }
-.card-title.script.rsvp-thanks-title { font-family: 'Pepperidge Script', cursive; font-size: 60px; }
+.card-title.script:is(.rsvp-thanks-title, .rsvp-reminder-title) { font-family: 'Pepperidge Script', cursive; }
+.card-title.script.rsvp-thanks-title { font-size: 60px; }
 .rsvp-thanks-lead, .rsvp-thanks-deadline, #rsvp-modal-body .note, #rsvp-modal-body .email-note {
   font-family: 'EB Garamond', var(--serif);
 }
@@ -610,7 +611,7 @@ button, .btn, .rsvp-continue, .rsvp-float, .venue-map, .nav-link { border-radius
 .attire .photo-btn img { margin: 0 auto; }
 .attire-title { margin: 0; font-family: 'Maratre', var(--script); font-weight: 400; font-size: clamp(80px, 11vw, 140px); line-height: 1.1; color: var(--burgundy); text-wrap: balance; text-align: left; }
 .attire-intro { margin: 0 auto 30px; color: var(--burgundy); line-height: 1.5; max-width: 700px; }
-.attire-sub { margin: 0 0 24px; font-family: 'Pepperidge Script', cursive; font-weight: 400; font-size: clamp(40px, 6vw, 60px); line-height: 1.1; color: var(--coral); text-wrap: balance; }
+.attire-sub { margin: 0 0 24px; font-family: 'Pepperidge Script', cursive; font-weight: 400; font-size: clamp(52px, 7vw, 68px); line-height: 1.2; color: var(--coral); -webkit-text-stroke: .5px var(--coral); text-wrap: balance; }
 .attire-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 40px; max-width: 920px; margin: 0 auto 32px; }
 .attire-group { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .attire-group .photo { width: min(250px, 100%); margin-bottom: 12px; background: none !important; aspect-ratio: auto !important; }
