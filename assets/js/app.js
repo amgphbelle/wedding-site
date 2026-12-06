@@ -454,20 +454,21 @@
           data.response || state.rsvpSaving || openDialogs.size) return;
       try { sessionStorage.setItem(key, '1'); } catch (e) {}
       shownDeadlineReminders.add(code);
-      showDeadlineReminder(data.deadlineText);
+      showDeadlineReminder(data.deadlineText, data.invite.guests.length);
     }, 5000);
   }
 
-  function showDeadlineReminder(deadlineText) {
+  function showDeadlineReminder(deadlineText, guestCount) {
+    var reserved = guestCount > 1 ? 'seats are reserved' : 'seat is reserved';
     var footer = el('div', { class: 'modal-footer' }, [
       el('button', { type: 'button', class: 'btn btn-wide', text: 'Continue', onclick: closeModal })
     ]);
     show.intoModal = true;
     show([
-      el('h2', { class: 'card-title rsvp-reminder-title', text: 'A Gentle RSVP Reminder' }),
+      el('h2', { class: 'card-title script rsvp-reminder-title', text: 'A Gentle RSVP Reminder' }),
       el('p', { class: 'lead rsvp-note', text: "Our special day is almost here, and we're so excited to celebrate this beautiful moment with you!" }),
       el('p', { class: 'lead rsvp-note' }, [
-        'Kindly RSVP before ', el('strong', { text: deadlineText }), ' to ensure your seat is reserved for our celebration.'
+        'Kindly RSVP before ', el('strong', { text: deadlineText }), ' to ensure your ' + reserved + ' for our celebration.'
       ])
     ], footer);
     show.intoModal = false;
