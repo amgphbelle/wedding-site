@@ -153,6 +153,13 @@ html.splash-on .splash.sealed { cursor: default; }
   font-style: normal;
   font-display: swap;
 }
+@font-face {
+  font-family: 'Pepperidge Script';
+  src: url('../fonts/Pepperidge-Script-PERSONAL-Regular.ttf.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 .names .amp {
   display: inline-block; margin-left: .22em; vertical-align: baseline;
   font-family: 'SnellBT', var(--script); font-style: italic; font-size: clamp(56px, 8vw, 108px); line-height: 1;
