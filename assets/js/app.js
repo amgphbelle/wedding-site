@@ -348,7 +348,7 @@
             state.data.closed = true;
             submit.disabled = true;
             renderSummaryOrClosed();
-            if (!state.data.response) {
+            if (closedToGuest(state.data)) {
               closeModal();
               card.scrollIntoView({ block: 'start' });
               return;
@@ -367,6 +367,12 @@
         if (res.deadlineAt !== undefined) rsvpDeadlineAt = res.deadlineAt;
         if (res.closed) state.data.closed = true;
         state.data.response = res.response;
+        if (closedToGuest(state.data)) {
+          closeModal();
+          renderSummaryOrClosed();
+          card.scrollIntoView({ block: 'start' });
+          return;
+        }
         clearInviteCard();
         renderThanks({ emailSent: res.emailSent, emailQueued: res.emailQueued, readOnly: !!res.closed });
         updateFloat();
@@ -477,21 +483,33 @@
     openModal();
   }
 
+  function allDeclined(data) {
+    var guests = data.response && data.response.guests;
+    return data.allDeclined || !!(guests && guests.length && guests.every(function (guest) { return guest.attending === 'no'; }));
+  }
+
+  function closedToGuest(data) {
+    return data.closed && (!data.response || allDeclined(data));
+  }
+
   function renderSummaryOrClosed(opts) {
     opts = opts || {};
     clearInviteCard();
     if (state.data.closed) {
       var polaroid = document.getElementById('polaroid-rsvp');
       if (polaroid) polaroid.hidden = true;
-      if (!state.data.response) {
+      if (closedToGuest(state.data)) {
+        var declined = allDeclined(state.data);
         hideCouple();
         heroEl.hidden = true;
         document.querySelector('.footer').hidden = true;
         slideshow(null);
         renderDetails(null);
         show([
-          el('h2', { class: 'section-title', text: 'RSVPs are closed' }),
-          el('p', { class: 'lead rsvp-note', text: "Please note that RSVPs for our wedding are now officially closed. If you haven't replied yet, we'll miss celebrating with you on our special day." })
+          el('h2', { class: 'section-title', text: 'RSVP closed' }),
+          el('p', { class: 'lead rsvp-note', text: declined ?
+            'Thank you for submitting your response. We’ll miss you on our wedding day.' :
+            'The deadline to RSVP has passed. We’ll miss celebrating with you on our wedding day.' })
         ]);
       }
     } else if (state.data.response && opts.justSent) renderThanks(opts);
@@ -514,7 +532,7 @@
     state.data.closed = true;
     renderSummaryOrClosed();
     if (modalEl && !modalEl.hidden) {
-      if (state.data.response) {
+      if (!closedToGuest(state.data)) {
         renderThanks({ readOnly: true });
         if (modalPanelEl) modalPanelEl.focus();
       } else {
@@ -528,7 +546,7 @@
   });
   window.addEventListener('pageshow', refreshRsvpDeadline);
   function updateFloat() {
-    var canShow = !!(state.data && (!state.data.closed || state.data.response));
+    var canShow = !!(state.data && !closedToGuest(state.data));
     // Once the names have scrolled away — the same moment the nav bar starts sticking to the top.
     var heroGone = heroEl ? heroEl.getBoundingClientRect().bottom <= 0 : true;
     var showBtn = canShow && heroGone;
@@ -546,7 +564,7 @@
     refreshRsvpDeadline();
     if (!state.data) return;
     if (state.data.closed) {
-      if (state.data.response) {
+      if (!closedToGuest(state.data)) {
         renderThanks({ readOnly: true });
         openModal();
       }
@@ -1144,7 +1162,7 @@
       }
       state.data = res;
       state.code = res.invite.code;
-      if (res.closed && !res.response) {
+      if (closedToGuest(res)) {
         remember(state.code);
         if (API.visit) API.visit(state.code, new URLSearchParams(location.search).get('preview'));
         renderSummaryOrClosed();
